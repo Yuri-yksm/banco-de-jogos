@@ -1,0 +1,2341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minha estante de jogos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Xbox 360: prata claro, branco, cinza dos menus e o verde de seleção */
+    --parede: #d9dcde;
+    --parede-escura: #2f3133;
+    --madeira: #e4e6e8;
+    --madeira-clara: #ffffff;
+    --madeira-escura: #aeb3b7;
+    --luz: #5dc21e;
+    --papel: #fbfbfb;
+    --tinta: #2d2f31;
+    --latao: #5dc21e;
+    --verde: #5dc21e;
+    --verde-escuro: #3d8c10;
+    --verde-grad: linear-gradient(180deg, #8ee04f 0%, #5dc21e 45%, #47a514 100%);
+    --cinza-grad: linear-gradient(180deg, #ffffff 0%, #f1f2f3 50%, #e1e3e5 100%);
+    --borda: #c3c7ca;
+    --texto: #2d2f31;
+    --texto-suave: #6e7276;
+    --perigo: #b3261e;
+    --fonte: "Segoe UI", "Selawik", "Open Sans", system-ui, sans-serif;
+    --fonte-lombada: "Oswald", "Arial Narrow", "Roboto Condensed", sans-serif;
+    --tabua: 26px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body {
+    font-family: var(--fonte);
+    color: var(--texto);
+    /* fundo do painel do 360: prata com faixas de luz */
+    background-color: var(--parede);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='900' viewBox='0 0 1600 900' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23ffffff' stroke-linecap='round'%3E%3Cpath d='M-100 300 C 300 110, 700 420, 1100 190 S 1700 40, 1800 130' stroke-width='90' stroke-opacity='.45'/%3E%3Cpath d='M-100 370 C 380 190, 760 480, 1150 260 S 1700 120, 1800 210' stroke-width='18' stroke-opacity='.55'/%3E%3Cpath d='M-100 245 C 260 60, 640 360, 1050 140 S 1650 0, 1800 70' stroke-width='6' stroke-opacity='.7'/%3E%3C/g%3E%3C/svg%3E"),
+      linear-gradient(180deg, #f6f7f8 0%, #e3e5e7 38%, #cdd0d3 100%);
+    background-size: 100% 100%, 100% 100%;
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  button { font: inherit; }
+
+  /* ---------- Cabeçalho e ferramentas ---------- */
+  .topo-pagina {
+    max-width: 1400px; margin: 0 auto;
+    padding: 28px 24px 0;
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px;
+  }
+  h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; letter-spacing: -0.03em; margin: 0; color: var(--luz); }
+  .resumo { margin: 4px 0 0; color: var(--texto-suave); font-size: .95rem; }
+  .fonte-dados {
+    font-size: .8rem; color: var(--texto-suave);
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 5px 11px; border-radius: 999px; background: rgba(0,0,0,.25);
+  }
+  .fonte-dados::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #f0aa28; }
+  .fonte-dados.mysql::before { background: #7fc27a; }
+  .aviso {
+    max-width: 1352px; margin: 14px auto 0; padding: 14px 18px;
+    border-radius: 10px; background: rgba(240,170,40,.12); border: 1px solid rgba(240,170,40,.4);
+    font-size: .95rem; line-height: 1.5;
+  }
+  .aviso strong { color: var(--luz); display: block; margin-bottom: 2px; }
+  .aviso code { background: rgba(0,0,0,.3); padding: 1px 6px; border-radius: 4px; font-size: .88em; word-break: break-all; }
+  .aviso a { color: var(--luz); }
+  .aviso .detalhe { color: var(--texto-suave); font-size: .85rem; margin-top: 6px; }
+  @media (max-width: 1400px) { .aviso { margin-left: 24px; margin-right: 24px; } }
+
+  .ferramentas {
+    max-width: 1400px; margin: 0 auto; padding: 16px 24px 18px;
+    display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center;
+  }
+  .busca {
+    flex: 1 1 240px; display: flex; align-items: center;
+    background: rgba(0,0,0,.28); border: 1px solid rgba(93,194,30,.18); border-radius: 10px; padding: 0 12px;
+  }
+  .busca svg { flex: none; opacity: .6; }
+  .busca input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--texto); font: inherit; font-size: 1rem; padding: 10px 8px; }
+  .busca:focus-within { border-color: var(--latao); }
+  .ferramentas select {
+    font: inherit; font-size: .95rem; color: var(--texto);
+    background: rgba(0,0,0,.28); border: 1px solid rgba(93,194,30,.18); border-radius: 10px; padding: 9px 10px;
+  }
+  .ferramentas select:focus-visible { outline: none; border-color: var(--latao); }
+  .ferramentas select option { background: var(--parede-escura); }
+  label.campo { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--texto-suave); }
+  .btn-claro {
+    color: var(--texto); background: rgba(0,0,0,.28);
+    border: 1px solid rgba(93,194,30,.25); border-radius: 10px; padding: 9px 14px; cursor: pointer; font-size: .95rem;
+  }
+  .btn-claro:hover { border-color: var(--latao); }
+  .botao-add {
+    font-size: .95rem; font-weight: 600; color: #ffffff;
+    background: linear-gradient(180deg, #8ee04f, var(--latao));
+    border: 0; border-radius: 10px; padding: 10px 16px; cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 2px 6px rgba(0,0,0,.35);
+  }
+  .botao-add:hover { filter: brightness(1.06); }
+  .botao-add:disabled { opacity: .45; cursor: not-allowed; filter: grayscale(.5); }
+  .btn-claro:focus-visible, .botao-add:focus-visible { outline: 2px solid var(--luz); outline-offset: 2px; }
+
+  /* ---------- Estante ---------- */
+  .movel {
+    max-width: 1400px; margin: 0 auto 60px;
+    padding: 22px 26px 6px;
+    background: linear-gradient(90deg, rgba(0,0,0,.5), rgba(0,0,0,.2) 5%, rgba(0,0,0,.2) 95%, rgba(0,0,0,.5)), #18110c;
+    border: 14px solid var(--madeira-escura); border-top-width: 16px;
+    border-image: linear-gradient(180deg, var(--madeira-clara), var(--madeira-escura)) 1;
+    box-shadow: 0 30px 60px rgba(0,0,0,.45);
+    overflow-x: auto;
+  }
+  .prateleira {
+    position: relative; display: flex; align-items: flex-end;
+    padding: 18px 4px var(--tabua);
+    margin-bottom: 20px;
+  }
+  .prateleira::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 22px;
+    background: linear-gradient(rgba(0,0,0,.45), transparent); pointer-events: none;
+  }
+  .prateleira::after {
+    content: ""; position: absolute; left: -26px; right: -26px; bottom: 0; height: var(--tabua);
+    background: linear-gradient(180deg, var(--madeira-clara) 0 4px, var(--madeira) 4px 70%, var(--madeira-escura));
+    box-shadow: 0 10px 14px rgba(0,0,0,.5);
+  }
+  .segmento { position: relative; display: flex; align-items: flex-end; gap: 1px; z-index: 1; }
+  .aparador {
+    width: 7px; height: 42%; min-height: 60px; margin: 0 12px; align-self: flex-end;
+    background: linear-gradient(90deg, #6f6a63, #b9b3a8 40%, #6f6a63);
+    border-radius: 2px 2px 0 0; box-shadow: 2px 0 4px rgba(0,0,0,.5); z-index: 1;
+  }
+  .placa {
+    position: absolute; top: calc(100% + 6px); left: 0; max-width: 100%; min-width: 96px;
+    padding: 2px 8px 3px;
+    background: linear-gradient(180deg, #ffffff, var(--latao) 60%, #c5c9cc); color: #ffffff;
+    border-radius: 2px; font-size: .7rem; line-height: 1.15; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 1px 2px rgba(0,0,0,.5);
+  }
+  .placa small { font-weight: 400; opacity: .8; }
+  .arrastavel #movel .lombada { cursor: grab; }
+  .lombada.origem-arraste { opacity: .25; }
+  .fantasma {
+    position: fixed; z-index: 70; pointer-events: none; margin: 0;
+    transform: rotate(-3deg); box-shadow: 0 14px 30px rgba(0,0,0,.6); opacity: .95;
+    animation: none !important; transition: none !important;
+  }
+  .fantasma.deitada { transform: rotate(-93deg); }
+  .marcador {
+    position: fixed; z-index: 69; pointer-events: none;
+    background: var(--luz); border-radius: 2px; box-shadow: 0 0 0 2px rgba(0,0,0,.4), 0 0 14px rgba(93,194,30,.8);
+  }
+  body.arrastando-jogo, body.arrastando-jogo * { cursor: grabbing !important; user-select: none; }
+  .dica-arraste { font-size: .85rem; color: var(--texto-suave); flex-basis: 100%; margin: 0; }
+  .pilha { display: flex; flex-direction: column; align-items: flex-start; }
+  .deitado { position: relative; flex: none; }
+  .deitado .lombada {
+    position: absolute; left: 50%; top: 50%; animation: none;
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
+  .deitado .lombada:hover, .deitado .lombada:focus-visible { transform: translate(calc(-50% + 10px), -50%) rotate(-90deg); }
+  body.projetor .deitado .lombada:hover { transform: translate(-50%, -50%) rotate(-90deg); }
+  .vazio {
+    border: 1.5px dashed rgba(93,194,30,.25); border-radius: 3px;
+    display: grid; place-items: center; color: var(--texto-suave); font-size: .72rem; text-align: center; padding: 6px;
+  }
+  .nenhum { text-align: center; color: var(--texto-suave); padding: 60px 20px 80px; }
+  .nenhum strong { display: block; color: var(--luz); font-size: 1.2rem; margin-bottom: 4px; }
+
+  /* ---------- Lombada ----------
+     Tamanho vem das medidas reais (mm) x escala (px/mm): --w e --h em px.
+     --fh é a altura da faixa do console no topo. */
+  .lombada {
+    --w: 20px; --h: 200px; --fh: 40px;
+    --corpo: #111; --faixa-bg: #111; --faixa-txt: #fff; --titulo: #f2f2f2;
+    position: relative; flex: none;
+    width: var(--w); height: var(--h);
+    padding: 0; margin: 0; border: 0; cursor: pointer;
+    color: var(--titulo); background: var(--corpo);
+    border-radius: 1.5px;
+    display: flex; flex-direction: column; align-items: stretch;
+    overflow: hidden;
+    box-shadow: inset 1px 0 0 rgba(255,255,255,.10), inset -1px 0 0 rgba(0,0,0,.45);
+    transition: transform .2s cubic-bezier(.3,.7,.4,1), filter .2s;
+    animation: subir .45s cubic-bezier(.2,.8,.3,1) backwards;
+    animation-delay: calc(var(--i, 0) * 10ms);
+  }
+  .lombada::after { /* volume do plástico */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgba(255,255,255,.14), transparent 25%, transparent 75%, rgba(0,0,0,.30));
+  }
+  .lombada:hover, .lombada:focus-visible { transform: translateY(-10px); filter: brightness(1.12); z-index: 3; }
+  .lombada:focus-visible { outline: 2px solid var(--luz); outline-offset: 2px; }
+  @keyframes subir { from { opacity: 0; transform: translateY(14px); } }
+  .lombada > span {
+    writing-mode: vertical-rl;
+    font-family: var(--fonte-lombada);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; white-space: nowrap;
+  }
+  .lombada .faixa {
+    height: var(--fh); flex: none;
+    background: var(--faixa-bg); color: var(--faixa-txt);
+    font-weight: 600; letter-spacing: .02em;
+    font-size: min(calc(var(--w) * .42), 12px);
+    justify-content: flex-start; padding-top: min(calc(var(--w) * .35), 9px);
+  }
+  .lombada .titulo {
+    flex: 1; min-height: 0;
+    font-weight: 500; line-height: 1.05; white-space: normal; text-align: center;
+    padding: calc(var(--w) * .4) 1px;
+    font-size: calc(var(--w) * .5);
+  }
+  .lombada .rodape {
+    flex: none; height: min(calc(var(--w) * 1.6), 24px);
+    writing-mode: horizontal-tb; font-size: min(calc(var(--w) * .3), 9px); opacity: .75;
+  }
+  /* foto real da lombada */
+  .lombada .foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+  .lombada .foto.deitada {
+    inset: auto; left: 50%; top: 50%; width: var(--h); height: var(--w);
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+  .lombada.com-foto > span { visibility: hidden; }
+
+  /* Perfis por console (lombadas desenhadas quando não há foto) */
+  .p-x360 { --corpo: #121212; --faixa-bg: linear-gradient(90deg, #fafafa, #dedede); --faixa-txt: #5fb336; }
+  .p-x360 .faixa { font-weight: 500; letter-spacing: .04em; }
+  .p-xone { --corpo: #353a3d; --faixa-bg: #353a3d; --faixa-txt: #f1f1f1; }
+  .p-xone .faixa { border-bottom: 1px solid rgba(255,255,255,.08); }
+  .p-xone .faixa::before { content: ""; width: calc(var(--w) * .45); height: calc(var(--w) * .45); border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff, #b8b8b8); margin-bottom: calc(var(--w) * .25); flex: none; }
+  .p-ps3 { --corpo: #0b0b0b; --faixa-bg: #000; --faixa-txt: #fff; }
+  .p-ps3 .faixa { border-bottom: 2px solid #b3171d; font-weight: 500; }
+  .p-ps4 { --corpo: #0f1014; --faixa-bg: #00439c; --faixa-txt: #fff; }
+  .p-ps5 { --corpo: #f5f5f7; --faixa-bg: #fff; --faixa-txt: #111; --titulo: #111; }
+  .p-ps5 .faixa { border-bottom: 1px solid #ddd; }
+  .p-ps2 { --corpo: #101012; --faixa-bg: #101012; --faixa-txt: #d7dbe6; }
+  .p-ps2 .faixa { border-bottom: 1px solid #2c3a66; }
+  .p-ns  { --corpo: #e60012; --faixa-bg: #e60012; --faixa-txt: #fff; --titulo: #fff; }
+  .p-ns .faixa { border-bottom: 1px solid rgba(255,255,255,.35); }
+  .p-ns .rodape { opacity: 1; font-weight: 600; letter-spacing: .02em; }
+  .p-nds { --corpo: #f6f6f6; --faixa-bg: #fff; --faixa-txt: #5c5c5c; --titulo: #222; }
+  .p-nds .faixa { border-bottom: 1px solid #d4d4d4; font-weight: 400; letter-spacing: .06em; }
+  .p-gc  { --corpo: #18171c; --faixa-bg: #4b3d7a; --faixa-txt: #f0edf9; }
+  .p-wii { --corpo: #fbfbfb; --faixa-bg: #a8acb0; --faixa-txt: #fff; --titulo: #333; }
+  .p-snes { --corpo: #cfcac0; --faixa-bg: #8d8a86; --faixa-txt: #fff; --titulo: #2a2a2a; }
+  .p-md  { --corpo: #121212; --faixa-bg: #1b1b1b; --faixa-txt: #e33b2f; }
+  .p-sony      { --corpo: #111; --faixa-bg: #1b3b8a; --faixa-txt: #fff; }
+  .p-nintendo  { --corpo: #f2f2f2; --faixa-bg: #c81d25; --faixa-txt: #fff; --titulo: #222; }
+  .p-microsoft { --corpo: #2e3235; --faixa-bg: #2f7d32; --faixa-txt: #fff; }
+  .p-sega      { --corpo: #111; --faixa-bg: #1d4fb8; --faixa-txt: #fff; }
+  .p-outro     { --corpo: #2a2a2a; --faixa-bg: #555; --faixa-txt: #fff; }
+  /* Tipos de caixa */
+  .t-steelbook:not(.com-foto) { --corpo: linear-gradient(90deg, #5d6166, #d9dde1 30%, #8d9298 55%, #c9cdd1 80%, #50545a); --titulo: #1d1f22; }
+  .t-steelbook:not(.com-foto) .faixa { background: transparent; color: #2a2d31; border: 0; }
+  .t-colecionador:not(.com-foto) { --corpo: linear-gradient(0deg, #2a1d0e, #120d07); --titulo: #e8c877; box-shadow: inset 0 0 0 2px #a8853e; }
+  .t-cartucho { border-radius: 5px 5px 2px 2px; }
+  .t-cartucho:not(.com-foto) { --corpo: repeating-linear-gradient(0deg, #1e1e1e 0 5px, #262626 5px 6px); }
+
+  /* Dica flutuante */
+  .dica {
+    position: fixed; z-index: 20; pointer-events: none;
+    background: var(--papel); color: var(--tinta); padding: 6px 10px; border-radius: 6px;
+    font-size: .85rem; line-height: 1.25; box-shadow: 0 6px 18px rgba(0,0,0,.4); max-width: 260px;
+    opacity: 0; transform: translate(-50%, -100%) translateY(-6px); transition: opacity .12s;
+  }
+  .dica.visivel { opacity: 1; }
+  .dica b { display: block; font-weight: 600; }
+  .dica span { color: #6e7276; font-size: .78rem; }
+
+  /* ---------- Modo projetor (tamanho real) ---------- */
+  body.projetor { background: #000; }
+  body.projetor .topo-pagina, body.projetor .ferramentas, body.projetor .aviso { display: none !important; }
+  body.projetor .movel {
+    max-width: none; margin: 0; padding: 0; border: 0; box-shadow: none; background: #000; overflow: hidden;
+  }
+  body.projetor .prateleira { padding: 0; margin: 0; align-items: flex-end; }
+  body.projetor .prateleira::before, body.projetor .prateleira::after { display: none; }
+  body.projetor .segmento { gap: 0; }
+  body.projetor .lombada { animation: none; box-shadow: none; }
+  body.projetor .lombada:hover { transform: none; }
+  body.projetor .lombada.selecionada { outline: 3px solid #fff; outline-offset: -3px; filter: brightness(1.35); z-index: 3; }
+  .sair-projetor {
+    position: fixed; top: 10px; right: 10px; z-index: 40;
+    background: rgba(255,255,255,.08); color: rgba(255,255,255,.5);
+    border: 1px solid rgba(255,255,255,.15); border-radius: 8px; padding: 6px 10px; font-size: .8rem; cursor: pointer;
+  }
+  .sair-projetor:hover { color: #fff; background: rgba(255,255,255,.18); }
+  .rotulo-projetor {
+    position: fixed; z-index: 39; left: 50%; bottom: 14px; transform: translateX(-50%);
+    background: rgba(255,255,255,.1); color: #fff; padding: 6px 14px; border-radius: 8px; font-size: .95rem;
+  }
+
+  /* ---------- Diálogos (base) ---------- */
+  dialog {
+    padding: 0; border: 0; border-radius: 14px;
+    background: var(--papel); color: var(--tinta);
+    box-shadow: 0 40px 80px rgba(0,0,0,.55);
+    max-height: calc(100vh - 24px); overflow: auto;
+  }
+  dialog::backdrop { background: rgba(35,37,39,.55); backdrop-filter: blur(3px); }
+  dialog[open] { animation: abrir .28s cubic-bezier(.2,.8,.3,1); }
+  @keyframes abrir { from { opacity: 0; transform: translateY(20px) scale(.98); } }
+  .fechar {
+    position: absolute; top: 14px; right: 14px; z-index: 2;
+    width: 38px; height: 38px; border-radius: 50%; border: 0;
+    background: rgba(45,47,49,.08); color: var(--tinta); font-size: 1.3rem; cursor: pointer;
+  }
+  .fechar:hover { background: rgba(45,47,49,.16); }
+  .btn {
+    border: 0; background: var(--tinta); color: var(--papel);
+    border-radius: 8px; padding: 9px 15px; font-size: .92rem; cursor: pointer;
+  }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn-sec {
+    font-size: .9rem; cursor: pointer; border: 1px solid rgba(45,47,49,.3); background: transparent; color: var(--tinta);
+    border-radius: 8px; padding: 8px 13px;
+  }
+  .btn-sec:hover { background: rgba(45,47,49,.07); }
+  .btn-perigo { border: 1px solid rgba(163,55,31,.5); background: transparent; color: var(--perigo); border-radius: 8px; padding: 8px 13px; cursor: pointer; font-size: .9rem; }
+  .btn-perigo:hover { background: rgba(163,55,31,.08); }
+  .btn-perigo.cheio { background: var(--perigo); color: #fff; border-color: var(--perigo); }
+  .fechar:focus-visible, .btn:focus-visible, .btn-sec:focus-visible, .btn-perigo:focus-visible, .chip:focus-visible, .aba:focus-visible
+    { outline: 2px solid var(--verde); outline-offset: 2px; }
+
+  /* ---------- Detalhe do jogo ---------- */
+  #detalhe { width: min(1040px, calc(100vw - 24px)); }
+  .ficha { display: grid; grid-template-columns: 380px 1fr; min-height: 560px; }
+  .lado-capa {
+    background: radial-gradient(420px 320px at 50% 35%, rgba(255,255,255,.07), transparent 70%), var(--parede-escura);
+    padding: 34px 20px 24px; display: flex; flex-direction: column; align-items: center; gap: 16px;
+    color: var(--texto-suave);
+  }
+  .cena {
+    width: 100%; height: 360px; display: grid; place-items: center;
+    perspective: 1100px; cursor: grab; touch-action: none; user-select: none;
+  }
+  .cena:active { cursor: grabbing; }
+  .caixa3d {
+    --w: 200px; --h: 280px; --d: 20px; --ry: 22deg;
+    position: relative; width: var(--w); height: var(--h);
+    transform-style: preserve-3d;
+    transform: rotateX(-6deg) rotateY(var(--ry));
+    transition: transform .7s cubic-bezier(.2,.8,.3,1);
+  }
+  .caixa3d.arrastando { transition: none; }
+  .face { position: absolute; backface-visibility: hidden; overflow: hidden; }
+  .face img { width: 100%; height: 100%; object-fit: fill; display: block; }
+  .f-frente { inset: 0; transform: translateZ(calc(var(--d) / 2)); border-radius: 0 3px 3px 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+  .f-verso  { inset: 0; transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); border-radius: 3px 0 0 3px; }
+  .f-lombada, .f-borda { top: 0; width: var(--d); height: var(--h); left: calc((var(--w) - var(--d)) / 2); }
+  .f-lombada { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); }
+  .f-borda   { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); background: linear-gradient(90deg, #1b1b1b, #2b2b2b 50%, #1b1b1b); }
+  .f-topo, .f-base { left: 0; width: var(--w); height: var(--d); top: calc((var(--h) - var(--d)) / 2); background: #1e1e1e; }
+  .f-topo { transform: rotateX(90deg) translateZ(calc(var(--h) / 2)); }
+  .f-base { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2)); }
+  .f-frente::after, .f-verso::after { /* brilho do plástico */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.14) 48%, transparent 56%);
+  }
+  .f-lombada .lombada { animation: none; cursor: default; pointer-events: none; transform: none !important; filter: none !important; }
+  .capa-gerada {
+    --matiz: 210; width: 100%; height: 100%; display: flex; flex-direction: column;
+    background:
+      radial-gradient(circle at 30% 75%, hsl(calc(var(--matiz) + 40) 60% 50% / .85), transparent 45%),
+      radial-gradient(circle at 80% 30%, hsl(var(--matiz) 60% 45%), transparent 55%),
+      linear-gradient(160deg, hsl(var(--matiz) 45% 20%), hsl(calc(var(--matiz) + 60) 40% 10%));
+  }
+  .capa-gerada .faixa-capa { background: var(--faixa-bg); color: var(--faixa-txt); height: 13%; display: flex; align-items: center; padding: 0 8%; font-family: var(--fonte-lombada); font-weight: 600; font-size: 11px; letter-spacing: .04em; flex: none; }
+  .capa-gerada .titulo-capa { margin-top: auto; padding: 0 8% 10%; font-weight: 800; font-size: 1.15rem; line-height: 1.02; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+  .verso-gerado { width: 100%; height: 100%; background: #1c1c1e; color: #9a9aa0; display: grid; place-items: center; font-size: .78rem; text-align: center; padding: 14px; }
+  .vistas { display: flex; gap: 6px; }
+  .vistas button {
+    background: rgba(255,255,255,.07); color: var(--texto); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 999px; padding: 6px 13px; font-size: .85rem; cursor: pointer;
+  }
+  .vistas button[aria-pressed="true"] { background: var(--latao); color: #ffffff; border-color: transparent; }
+  .vistas button:focus-visible { outline: 2px solid var(--luz); outline-offset: 2px; }
+  .legenda-capa { font-size: .8rem; text-align: center; }
+
+  .lado-info { padding: 26px 32px 26px; position: relative; display: flex; flex-direction: column; min-width: 0; }
+  .lado-info h2 { margin: 0 46px 4px 0; font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.04; }
+  .sub { color: #6e7276; margin: 0 0 14px; }
+  .abas { display: flex; gap: 4px; border-bottom: 1px solid rgba(45,47,49,.15); margin-bottom: 18px; }
+  .aba {
+    border: 0; background: none; padding: 9px 14px; font-size: .95rem; color: #6e7276; cursor: pointer;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .aba[aria-selected="true"] { color: var(--tinta); border-bottom-color: var(--verde); font-weight: 600; }
+  .painel { flex: 1; }
+  .desc { font-size: 1rem; line-height: 1.55; margin: 0 0 20px; max-width: 64ch; }
+  .dados {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px 22px; margin: 0 0 22px; padding: 16px 0;
+    border-top: 1px solid rgba(45,47,49,.14); border-bottom: 1px solid rgba(45,47,49,.14);
+  }
+  .dados dt { font-size: .78rem; color: #7c8084; margin-bottom: 2px; }
+  .dados dd { margin: 0; font-weight: 600; }
+  .dados dd small { display: block; font-weight: 400; color: #6e7276; font-size: .82rem; }
+  .selo { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .78rem; font-weight: 600; }
+  .selo.sim { background: #dff3d2; color: #2f6e0c; }
+  .selo.nao { background: #f3dedc; color: #8c1d18; }
+  h3 { font-size: 1rem; margin: 0 0 10px; }
+  .devs { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 10px; }
+  .devs li { padding: 11px 14px; background: rgba(255,255,255,.55); border-radius: 10px; }
+  .devs .nome-dev { font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .devs p { margin: 4px 0 0; font-size: .9rem; color: #54585c; line-height: 1.45; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+  .chip { border: 1px solid rgba(45,47,49,.22); background: transparent; border-radius: 999px; padding: 5px 12px; font-size: .86rem; color: var(--tinta); cursor: pointer; }
+  .chip:hover { background: rgba(45,47,49,.07); }
+  .rodape-ficha { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-top: 16px; border-top: 1px solid rgba(45,47,49,.12); margin-top: 8px; }
+  .rodape-ficha .grupo { display: flex; gap: 8px; flex-wrap: wrap; }
+  .confirmar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding: 12px 14px; border-radius: 10px; background: #fbe3e1; color: #8c1d18; font-size: .93rem; width: 100%;
+  }
+  .confirmar span { flex: 1 1 220px; }
+
+  /* Extras */
+  .grade-extras { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .extra {
+    position: relative; border: 0; padding: 0; background: #dfe1e3; border-radius: 10px; overflow: hidden;
+    aspect-ratio: 1; cursor: zoom-in;
+  }
+  .extra img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .extra .tipo-extra {
+    position: absolute; left: 6px; bottom: 6px; background: rgba(30,32,34,.75); color: #fff;
+    font-size: .72rem; padding: 2px 8px; border-radius: 999px;
+  }
+  .extra:focus-visible { outline: 3px solid var(--madeira); outline-offset: 2px; }
+  .vazio-extras { color: #6e7276; font-size: .95rem; padding: 18px; background: rgba(255,255,255,.45); border-radius: 10px; margin-bottom: 18px; }
+  .enviar-extras { display: grid; grid-template-columns: 1fr 160px; gap: 10px; padding: 14px; background: rgba(255,255,255,.5); border-radius: 10px; }
+  .enviar-extras .linha { grid-column: span 2; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  #lightbox { width: min(1100px, calc(100vw - 24px)); background: #111; color: #eee; }
+  #lightbox .fechar { background: rgba(255,255,255,.12); color: #fff; }
+  .lb-img { display: block; max-width: 100%; max-height: calc(100vh - 170px); margin: 0 auto; object-fit: contain; }
+  .lb-barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; }
+  .lb-barra .btn-sec { color: #eee; border-color: rgba(255,255,255,.25); }
+  .lb-barra .btn-perigo { color: #ff9b85; border-color: rgba(255,155,133,.4); }
+
+  /* ---------- Formulário (adicionar / editar) ---------- */
+  #formDialog { width: min(1060px, calc(100vw - 24px)); }
+  .form-jogo { display: grid; grid-template-columns: 250px 1fr; }
+  .form-previa {
+    background: var(--parede-escura); padding: 28px 18px;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    color: var(--texto-suave); font-size: .8rem; text-align: center;
+  }
+  .previa-estante {
+    width: 100%; height: 300px; display: flex; align-items: flex-end; justify-content: center; gap: 10px;
+    padding-bottom: 12px; border-bottom: 12px solid #e4e6e8; box-shadow: 0 10px 12px -6px rgba(0,0,0,.6);
+  }
+  .previa-estante .lombada { animation: none; pointer-events: none; }
+  .previa-estante .mini-capa { height: 100%; max-width: 150px; display: flex; align-items: flex-end; }
+  .previa-estante .mini-capa img { max-width: 100%; max-height: 100%; border-radius: 2px; box-shadow: 0 6px 14px rgba(0,0,0,.5); }
+  .form-campos { padding: 26px 30px 24px; position: relative; min-width: 0; }
+  .form-campos h2 { margin: 0 44px 16px 0; font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; }
+  .secao { font-size: .78rem; font-weight: 600; color: #7c8084; margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(45,47,49,.14); }
+  .grade { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 16px; }
+  .grade > *, .novo-console > * { min-width: 0; }
+  .c2 { grid-column: span 2; } .c3 { grid-column: span 3; } .c4 { grid-column: span 4; } .c6 { grid-column: span 6; }
+  .f label, .f .rotulo { display: block; font-size: .82rem; font-weight: 600; color: #55595d; margin-bottom: 4px; }
+  .f .opcional, .ajuda { font-weight: 400; color: #8b8f93; }
+  .ajuda { font-size: .8rem; margin-top: 4px; }
+  .f input[type=text], .f input[type=number], .f select, .f textarea {
+    width: 100%; font: inherit; font-size: .95rem; color: var(--tinta);
+    background: #ffffff; border: 1px solid rgba(45,47,49,.25); border-radius: 8px; padding: 8px 10px;
+  }
+  .f textarea { min-height: 70px; resize: vertical; }
+  .f input:focus, .f select:focus, .f textarea:focus { outline: 2px solid var(--verde); outline-offset: 0; border-color: transparent; }
+  .f.invalido input, .f.invalido select { border-color: #b3261e; background: #fff0ef; }
+  .checar { display: flex; align-items: center; gap: 8px; font-size: .92rem; padding-top: 24px; }
+  .checar input { width: 18px; height: 18px; accent-color: var(--verde); }
+  .novo-console { grid-column: span 6; display: grid; grid-template-columns: 2fr 1fr 2fr; gap: 10px 12px; padding: 12px; border-radius: 10px; background: rgba(93,194,30,.08); }
+  .novo-console .c-todo { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 10px; align-items: end; }
+  .lista-devs {
+    max-height: 150px; overflow: auto; border: 1px solid rgba(45,47,49,.2); border-radius: 8px; background: #ffffff; padding: 6px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 2px 8px;
+  }
+  .lista-devs label { display: flex; align-items: center; gap: 7px; font-size: .9rem; font-weight: 400; color: var(--tinta); padding: 4px 6px; border-radius: 6px; cursor: pointer; margin: 0; }
+  .lista-devs label:hover { background: rgba(45,47,49,.06); }
+  .lista-devs input { accent-color: var(--verde); }
+  .lista-devs .tag { font-size: .72rem; color: #2f6e0c; background: #dff3d2; border-radius: 999px; padding: 0 6px; }
+  .linha-dev { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+  .linha-dev input[type=text] { flex: 1 1 200px; width: auto; }
+  .linha-dev label { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; margin: 0; font-size: .9rem; }
+  .segmentado { display: inline-flex; background: rgba(45,47,49,.08); border-radius: 10px; padding: 3px; margin-bottom: 12px; }
+  .segmentado button { border: 0; background: none; padding: 7px 14px; border-radius: 8px; font-size: .9rem; cursor: pointer; color: #55595d; }
+  .segmentado button[aria-pressed="true"] { background: #ffffff; color: var(--tinta); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  .encarte-palco { position: relative; margin-top: 10px; user-select: none; touch-action: none; border-radius: 6px; overflow: hidden; background: #222; }
+  .encarte-palco img { display: block; width: 100%; height: auto; pointer-events: none; }
+  .zona { position: absolute; top: 0; bottom: 0; display: flex; align-items: flex-start; justify-content: center; pointer-events: none; }
+  .zona span { margin-top: 8px; background: rgba(30,32,34,.78); color: #fff; font-size: .75rem; padding: 2px 8px; border-radius: 999px; }
+  .z-lombada { background: rgba(93,194,30,.18); box-shadow: inset 0 0 0 2px rgba(93,194,30,.85); }
+  .corte { position: absolute; top: 0; bottom: 0; width: 22px; margin-left: -11px; cursor: ew-resize; display: flex; justify-content: center; }
+  .corte::before { content: ""; width: 3px; height: 100%; background: var(--luz); box-shadow: 0 0 0 1px rgba(0,0,0,.6); }
+  .corte::after { content: ""; position: absolute; top: 50%; width: 16px; height: 34px; margin-top: -17px; border-radius: 6px; background: var(--luz); box-shadow: 0 1px 4px rgba(0,0,0,.6); }
+  .corte:focus-visible::after { outline: 2px solid #fff; }
+  .encarte-acoes { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 8px; font-size: .85rem; color: #6e7276; }
+  .imagens-separadas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .slot-img { background: rgba(255,255,255,.5); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .slot-img .miniatura { height: 110px; display: grid; place-items: center; background: rgba(45,47,49,.06); border-radius: 6px; overflow: hidden; color: #8b8f93; font-size: .8rem; }
+  .slot-img .miniatura img { max-width: 100%; max-height: 110px; }
+  .slot-img input[type=file] { font-size: .78rem; max-width: 100%; }
+  .slot-img label.rem { display: flex; gap: 6px; align-items: center; font-size: .82rem; font-weight: 400; }
+  .erro-form { margin-top: 16px; padding: 10px 14px; border-radius: 8px; background: #fbe3e1; color: #8c1d18; font-size: .95rem; }
+  .acoes-form { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 20px; }
+  .acoes-form .grupo { display: flex; gap: 10px; margin-left: auto; }
+  .acoes-form .btn { font-weight: 600; padding: 10px 18px; }
+
+  /* ---------- Ajustes ---------- */
+  #ajustes { width: min(760px, calc(100vw - 24px)); }
+  .ajustes { padding: 26px 30px; position: relative; }
+  .ajustes h2 { margin: 0 44px 6px 0; font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; }
+  .ajustes p { margin: 0 0 10px; color: #55595d; line-height: 1.5; font-size: .95rem; }
+  .linha-ajuste { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 8px; }
+  .linha-ajuste input[type=range] { flex: 1 1 240px; accent-color: var(--verde); }
+  .linha-ajuste output { font-weight: 600; min-width: 80px; }
+  .linha-ajuste input[type=number] { width: 110px; font: inherit; padding: 7px 9px; border-radius: 8px; border: 1px solid rgba(45,47,49,.25); background: #ffffff; }
+  .regua-wrap { overflow-x: auto; padding: 10px 0; }
+  .regua {
+    height: 34px; background: repeating-linear-gradient(90deg, var(--tinta) 0 1px, transparent 1px calc(var(--mm) * 10)), #ffffff;
+    border: 2px solid var(--tinta); border-radius: 3px; position: relative;
+  }
+  .regua span { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-size: .78rem; font-weight: 600; background: #ffffff; padding: 0 4px; }
+  table.medidas { width: 100%; border-collapse: collapse; font-size: .9rem; margin-bottom: 10px; }
+  table.medidas th { text-align: left; font-size: .78rem; color: #7c8084; font-weight: 600; padding: 6px 6px; }
+  table.medidas td { padding: 4px 6px; border-top: 1px solid rgba(45,47,49,.1); }
+  table.medidas input { width: 78px; font: inherit; padding: 5px 7px; border-radius: 6px; border: 1px solid rgba(45,47,49,.25); background: #ffffff; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+    background: var(--papel); color: var(--tinta); padding: 12px 18px; border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.45); font-size: .95rem; z-index: 60; max-width: calc(100vw - 32px);
+  }
+  .lombada.recem { animation: recem 1.5s ease-out 2; }
+  @keyframes recem { 0%, 100% { box-shadow: 0 0 0 0 rgba(93,194,30,0); } 30% { box-shadow: 0 0 0 3px var(--luz), 0 0 22px 6px rgba(93,194,30,.6); } }
+
+
+  /* =================================================================
+     Visual Xbox 360 (painel de 2010): branco, cinza e verde
+     ================================================================= */
+  h1 { color: #3a3d40; font-weight: 300; letter-spacing: -0.02em; font-size: clamp(2rem, 4.4vw, 3rem); }
+  .resumo { color: var(--texto-suave); }
+  .fonte-dados { background: rgba(255,255,255,.75); color: #55595d; border: 1px solid var(--borda); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .fonte-dados::before { background: #f0aa28; }
+  .fonte-dados.mysql::before { background: var(--verde); box-shadow: 0 0 6px rgba(93,194,30,.8); }
+  .aviso { background: #fff8e6; border: 1px solid #f0c66b; color: #4a3a10; }
+  .aviso strong { color: #5a4300; }
+  .aviso a { color: var(--verde-escuro); }
+  .aviso code { background: #f2ead4; color: #3a3d40; }
+
+  /* barra: campos brancos, botões cinza que ficam verdes */
+  .busca, .ferramentas select {
+    background: #fff; color: var(--texto); border: 1px solid var(--borda); border-radius: 3px;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.08);
+  }
+  .busca input { color: var(--texto); }
+  .busca input::placeholder { color: #9a9ea2; }
+  .busca:focus-within, .ferramentas select:focus-visible { border-color: var(--verde); box-shadow: 0 0 0 2px rgba(93,194,30,.35); }
+  .ferramentas select option { background: #fff; color: var(--texto); }
+  label.campo { color: #55595d; }
+  .btn-claro {
+    background: var(--cinza-grad); color: #3a3d40; border: 1px solid var(--borda); border-radius: 3px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.12), inset 0 1px 0 #fff; font-weight: 600;
+  }
+  .btn-claro:hover, .btn-claro:focus-visible {
+    background: var(--verde-grad); color: #fff; border-color: #3d8c10; text-shadow: 0 1px 0 rgba(0,0,0,.25);
+    outline: none; box-shadow: 0 0 0 2px rgba(93,194,30,.35), 0 2px 6px rgba(61,140,16,.4);
+  }
+  .botao-add {
+    background: var(--verde-grad); color: #fff; border: 1px solid #3d8c10; border-radius: 3px;
+    text-shadow: 0 1px 0 rgba(0,0,0,.25); box-shadow: 0 2px 6px rgba(61,140,16,.35), inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .botao-add:hover { filter: brightness(1.07); }
+  .dica-arraste { color: #6e7276; }
+
+  /* estante: móvel branco brilhante com borda prata, como o próprio console */
+  .movel {
+    background: linear-gradient(180deg, #b9bec2 0%, #a7acb1 100%);
+    border: 12px solid #fff; border-top-width: 14px;
+    border-image: linear-gradient(180deg, #ffffff 0%, #eef0f1 55%, #c9cdd0 100%) 1;
+    box-shadow: 0 18px 40px rgba(0,0,0,.22), 0 0 0 1px #b4b9bd;
+  }
+  .prateleira::before { background: linear-gradient(rgba(0,0,0,.18), transparent); }
+  .prateleira::after {
+    background: linear-gradient(180deg, #ffffff 0 3px, #eceef0 3px 60%, #c3c7cb);
+    box-shadow: 0 6px 10px rgba(0,0,0,.18);
+  }
+  .placa {
+    background: linear-gradient(180deg, #ffffff, #e6e8ea); color: #3a3d40;
+    border: 1px solid #c3c7ca; border-left: 3px solid var(--verde); border-radius: 2px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.15);
+  }
+  .aparador { background: linear-gradient(90deg, #9aa0a5, #f4f5f6 45%, #9aa0a5); }
+  .nenhum { color: #55595d; }
+  .nenhum strong { color: #3a3d40; }
+  .dica { background: #fff; color: var(--texto); border: 1px solid var(--borda); border-radius: 3px; }
+  .dica span { color: #6e7276; }
+  .lombada.recem { animation: recem360 1.5s ease-out 2; }
+  @keyframes recem360 { 0%, 100% { box-shadow: 0 0 0 0 rgba(93,194,30,0); } 30% { box-shadow: 0 0 0 3px var(--verde), 0 0 22px 6px rgba(93,194,30,.7); } }
+  .marcador { background: var(--verde); box-shadow: 0 0 0 2px #fff, 0 0 14px rgba(93,194,30,.9); }
+
+  /* janelas: painel branco com faixa cinza, abas e botões verdes */
+  dialog { background: var(--papel); border-radius: 6px; box-shadow: 0 30px 70px rgba(0,0,0,.35), 0 0 0 1px #c3c7ca; }
+  .lado-capa, .form-previa {
+    background: linear-gradient(180deg, #f4f5f6 0%, #dcdfe1 100%); color: #6e7276;
+    border-right: 1px solid #d0d3d6;
+  }
+  .previa-estante { border-bottom-color: #e4e6e8; box-shadow: 0 8px 10px -6px rgba(0,0,0,.25); }
+  .lado-info h2, .form-campos h2, .ajustes h2 { font-weight: 300; letter-spacing: -0.01em; color: #2d2f31; }
+  .secao { color: var(--verde-escuro); border-bottom-color: #dfe1e3; text-transform: none; }
+  .aba { color: #6e7276; }
+  .aba[aria-selected="true"] { color: var(--tinta); }
+  .vistas button { background: var(--cinza-grad); color: #3a3d40; border: 1px solid var(--borda); }
+  .vistas button[aria-pressed="true"] { background: var(--verde-grad); color: #fff; border-color: #3d8c10; }
+  .vistas button:focus-visible { outline: 2px solid var(--verde); }
+  .btn { background: var(--verde-grad); color: #fff; border: 1px solid #3d8c10; border-radius: 3px; text-shadow: 0 1px 0 rgba(0,0,0,.25); }
+  .btn:hover { filter: brightness(1.06); }
+  .btn-sec { background: var(--cinza-grad); border: 1px solid var(--borda); border-radius: 3px; color: #3a3d40; }
+  .btn-sec:hover { background: #fff; border-color: var(--verde); }
+  .btn-perigo { border-radius: 3px; }
+  .fechar { background: var(--cinza-grad); border: 1px solid var(--borda); color: #55595d; }
+  .fechar:hover { background: var(--verde-grad); color: #fff; border-color: #3d8c10; }
+  .devs li, .slot-img, .enviar-extras, .vazio-extras { background: #fff; border: 1px solid #e1e3e5; }
+  .f input[type=text], .f input[type=number], .f select, .f textarea,
+  .linha-ajuste input[type=number], table.medidas input { border-color: var(--borda); border-radius: 3px; background: #fff; }
+  .f input:focus, .f select:focus, .f textarea:focus { outline: 2px solid var(--verde); }
+  .segmentado { background: #e6e8ea; border-radius: 4px; }
+  .segmentado button[aria-pressed="true"] { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.18); color: var(--verde-escuro); }
+  .lista-devs { background: #fff; border-color: var(--borda); border-radius: 3px; }
+  .lista-devs label:hover { background: #eef8e6; }
+  .chip { border-color: var(--borda); background: #fff; }
+  .chip:hover { border-color: var(--verde); background: #f2faec; }
+  .regua { border-color: #3a3d40; background-color: #fff; }
+  .regua span { background: #fff; }
+  .encarte-palco { background: #3a3d40; }
+  .corte::before, .corte::after { background: var(--verde); }
+  .z-lombada { background: rgba(93,194,30,.18); box-shadow: inset 0 0 0 2px rgba(93,194,30,.9); }
+  .linha-ajuste input[type=range] { accent-color: var(--verde); }
+
+  /* aviso na tela: a notificação em pílula do 360 */
+  .toast {
+    display: flex; align-items: center; gap: 12px;
+    background: linear-gradient(180deg, #4a4d50 0%, #2c2e30 100%); color: #fff;
+    border-radius: 999px; padding: 10px 22px 10px 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.15);
+    animation: toast360 .35s cubic-bezier(.2,.8,.3,1);
+  }
+  .toast::before {
+    content: ""; flex: none; width: 30px; height: 30px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #c8f59f, #5dc21e 55%, #2f7a0a);
+    box-shadow: 0 0 10px rgba(93,194,30,.7);
+  }
+  @keyframes toast360 { from { opacity: 0; transform: translate(-50%, 16px); } }
+
+  @media (max-width: 820px) {
+    .ficha, .form-jogo { grid-template-columns: 1fr; }
+    .cena { height: 300px; }
+    .lado-info, .form-campos, .ajustes { padding: 22px 18px; }
+    .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .c2, .c3 { grid-column: span 1; } .c4, .c6 { grid-column: span 2; }
+    .novo-console { grid-column: span 2; grid-template-columns: 1fr; }
+    .novo-console .c-todo { grid-template-columns: 1fr 1fr; }
+    .imagens-separadas { grid-template-columns: 1fr; }
+    .lista-devs { grid-template-columns: 1fr; }
+    .previa-estante { height: 220px; }
+    .movel { padding: 16px 12px 4px; border-width: 10px; }
+    .prateleira::after { left: -12px; right: -12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  /* =====================================================================
+     Modo "Ver o banco": etiquetas com o objeto do banco por trás de cada
+     coisa da tela, e um painel com o SQL que acabou de rodar.
+     ===================================================================== */
+  .bd { display: none; }
+  body.modo-banco .bd {
+    display: inline-flex; align-items: center; gap: 5px; vertical-align: middle;
+    font: 600 .72rem/1.2 Consolas, "Roboto Mono", ui-monospace, monospace; letter-spacing: 0;
+    text-transform: none; white-space: nowrap; color: #20232a;
+    background: #eef0f2; border: 1px solid #c3c7ca; border-left: 4px solid #7c8084;
+    border-radius: 3px; padding: 2px 6px; margin: 2px 4px 2px 0; cursor: help;
+  }
+  body.modo-banco .bd b { font: 700 .62rem/1 var(--fonte); letter-spacing: .04em; color: #fff; background: #7c8084; padding: 2px 4px; border-radius: 2px; }
+  .bd-tabela  { --c: #5b6168; }
+  .bd-col     { --c: #8a9097; }
+  .bd-view    { --c: #1f6fb2; }
+  .bd-proc    { --c: #3d8c10; }
+  .bd-func    { --c: #0f7c74; }
+  .bd-trigger { --c: #c2570c; }
+  .bd-indice  { --c: #7b4bb3; }
+  .bd-regra   { --c: #a32a2a; }
+  body.modo-banco .bd { border-left-color: var(--c); }
+  body.modo-banco .bd b { background: var(--c); }
+  body.modo-banco .bd-bloco { display: flex; flex-wrap: wrap; gap: 0 2px; margin: 4px 0 2px; }
+  body.modo-banco .bd-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; margin-top: 6px; }
+  .bd-bloco, .bd-linha { display: none; }
+
+  /* número do id_jogo em cada lombada */
+  .id-bd { display: none; }
+  body.modo-banco .id-bd {
+    display: block; position: absolute; left: 50%; top: 3px; transform: translateX(-50%); z-index: 4;
+    font: 700 10px/1 Consolas, ui-monospace, monospace; color: #fff; background: rgba(32,35,42,.82);
+    padding: 2px 3px; border-radius: 2px; pointer-events: none;
+  }
+  body.projetor .id-bd { display: none !important; }
+
+  /* botão que liga o modo */
+  #btnBanco[aria-pressed="true"] { background: var(--verde-grad); color: #fff; border-color: #3d8c10; text-shadow: 0 1px 0 rgba(0,0,0,.25); }
+
+
+</style>
+</head>
+<body>
+
+<header class="topo-pagina">
+  <div>
+    <h1>Minha estante</h1>
+    <p class="resumo" id="resumo">Carregando a coleção…</p>
+  </div>
+  <span class="fonte-dados" id="fonte">Conectando…</span>
+  <div class="bd-bloco" style="flex-basis:100%"><span class="bd bd-view" title="A estante inteira vem de SELECT * FROM vw_biblioteca: jogo + console + desenvolvedoras numa consulta só"><b>VIEW</b>vw_biblioteca</span><span class="bd bd-view" title="Quantos jogos cada desenvolvedora tem na coleção"><b>VIEW</b>vw_ranking_desenvolvedoras</span><span class="bd bd-view" title="Consoles com a quantidade de jogos (LEFT JOIN: inclui console sem jogo)"><b>VIEW</b>vw_jogos_por_console</span><span class="bd bd-tabela" title="Imagens extras de cada jogo (relação 1:N)"><b>TABELA</b>jogo_extra</span></div>
+</header>
+<div class="aviso" id="aviso" hidden></div>
+
+<div class="ferramentas">
+  <div class="busca">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="busca" type="search" placeholder="Buscar por jogo, franquia ou desenvolvedora" aria-label="Buscar jogos">
+  </div>
+  <span class="bd bd-regra" title="A página filtra o que já leu da vw_biblioteca com a mesma regra da sp_buscar_jogos: procura no nome, na franquia e nas desenvolvedoras"><b>REGRA</b>LIKE &#x27;%termo%&#x27;</span>
+  <label class="campo">Console <span class="bd bd-col" title="Filtra pela chave estrangeira jogo.id_console (relação 1:N com console)"><b>COLUNA</b>id_console</span> <select id="filtroConsole"><option value="">Todos</option></select></label>
+  <label class="campo">Organizar <span class="bd bd-indice" title="&quot;Como na estante real&quot; ordena por prateleira e posição: o índice composto (prateleira, posicao) entrega já na ordem, sem filesort"><b>ÍNDICE</b>idx_jogo_lugar</span>
+    <select id="agrupar">
+      <option value="real">Como na estante real</option>
+      <option value="console">Por console</option>
+      <option value="fabricante">Por fabricante</option>
+      <option value="franquia">Por franquia</option>
+      <option value="nenhum">Tudo junto, A–Z</option>
+    </select>
+  </label>
+  <button class="btn-claro" id="btnAjustes" type="button">Tamanho e medidas</button>
+  <button class="btn-claro" id="btnProjetor" type="button">Modo projetor</button>
+  <button class="btn-claro" id="btnBanco" type="button" aria-pressed="false" title="Mostra a tabela, view, procedure ou trigger por trás de cada coisa da tela">Ver o banco</button>
+  <button class="botao-add" id="btnAdicionar" type="button" disabled>Adicionar jogo</button>
+  <span class="bd bd-proc" title="Cadastra o jogo e os vínculos com as desenvolvedoras numa transação"><b>PROCEDURE</b>sp_cadastrar_jogo</span>
+  <p class="dica-arraste" id="dicaArraste" hidden>Arraste uma caixa com o mouse para mudar o lugar dela: dentro da fileira, para outra fileira ou para a pilha. <span class="bd bd-proc" title="Ao soltar: CALL sp_definir_posicao(id_jogo, prateleira, posicao). Fecha o buraco antigo e empurra os jogos seguintes uma casa"><b>PROCEDURE</b>sp_definir_posicao</span></p>
+</div>
+
+<main class="movel" id="movel" aria-label="Estante de jogos"></main>
+<div class="dica" id="dica" role="tooltip"></div>
+<button class="sair-projetor" id="sairProjetor" type="button" hidden>Sair do modo projetor (Esc)</button>
+<div class="rotulo-projetor" id="rotuloProjetor" hidden></div>
+
+<!-- ================= Detalhe do jogo ================= -->
+<dialog id="detalhe" aria-labelledby="detalheTitulo">
+  <div class="ficha">
+    <div class="lado-capa">
+      <div class="cena" id="cena" aria-label="Caixa do jogo. Arraste para girar.">
+        <div class="caixa3d" id="caixa3d"></div>
+      </div>
+      <div class="vistas" role="group" aria-label="Ver a caixa">
+        <button type="button" data-vista="frente" aria-pressed="true">Frente</button>
+        <button type="button" data-vista="lombada" aria-pressed="false">Lombada</button>
+        <button type="button" data-vista="verso" aria-pressed="false">Verso</button>
+      </div>
+      <div class="legenda-capa" id="legendaCaixa"></div>
+    </div>
+    <div class="lado-info">
+      <button class="fechar" id="fecharDetalhe" aria-label="Fechar">×</button>
+      <h2 id="detalheTitulo"></h2>
+      <p class="sub" id="detalheSub"></p>
+      <div class="bd-linha" id="detalheIds"></div>
+      <div class="abas" role="tablist">
+        <button class="aba" role="tab" id="abaInfo" aria-selected="true" aria-controls="painelInfo">Informações</button>
+        <button class="aba" role="tab" id="abaExtras" aria-selected="false" aria-controls="painelExtras">Extras</button>
+      </div>
+      <div class="painel" id="painelInfo" role="tabpanel" aria-labelledby="abaInfo">
+        <p class="desc" id="detalheDesc"></p>
+        <div class="bd-linha"><span class="bd bd-col" title="Coluna TEXT, pode ficar NULL"><b>COLUNA</b>jogo.descricao</span></div>
+        <dl class="dados" id="detalheDados"></dl>
+        <h3>Desenvolvido por</h3>
+        <div class="bd-linha"><span class="bd bd-tabela" title="Tabela associativa da relação N:M. PK composta (id_jogo, id_desenvolvedora)"><b>TABELA</b>jogo_desenvolvedora</span><span class="bd bd-tabela" title="Nome, ainda_existe e descrição"><b>TABELA</b>desenvolvedora</span><span class="bd bd-view" title="Conta quantos jogos de cada estúdio estão na coleção"><b>VIEW</b>vw_ranking_desenvolvedoras</span></div>
+        <ul class="devs" id="detalheDevs"></ul>
+        <div id="blocoFranquia">
+          <h3>Mais da franquia na estante</h3>
+          <div class="bd-linha"><span class="bd bd-regra" title="Os outros jogos com a mesma franquia"><b>REGRA</b>WHERE franquia = ?</span><span class="bd bd-indice" title="Índice em jogo.franquia: o EXPLAIN mostra 7 linhas lidas em vez de 75 para FIFA"><b>ÍNDICE</b>idx_jogo_franquia</span></div>
+          <div class="chips" id="detalheFranquia"></div>
+        </div>
+      </div>
+      <div class="painel" id="painelExtras" role="tabpanel" aria-labelledby="abaExtras" hidden>
+        <div class="bd-linha" style="margin:0 0 10px"><span class="bd bd-tabela" title="Relação 1:N: cada imagem é uma linha com FK id_jogo (ON DELETE CASCADE)"><b>TABELA</b>jogo_extra</span><span class="bd bd-proc" title="Enviar: grava a linha e devolve o id em parâmetro OUT"><b>PROCEDURE</b>sp_adicionar_extra</span><span class="bd bd-trigger" title="Registra no log cada extra adicionado"><b>TRIGGER</b>trg_extra_after_insert</span><span class="bd bd-proc" title="Apagar uma imagem"><b>PROCEDURE</b>sp_remover_extra</span></div>
+        <div class="grade-extras" id="gradeExtras"></div>
+        <form class="enviar-extras" id="formExtras">
+          <div class="f"><label for="exArquivos">Adicionar imagens (manual, disco, mapa…)</label>
+            <input type="file" id="exArquivos" name="extras[]" multiple accept="image/jpeg,image/png,image/webp,image/gif"></div>
+          <div class="f"><label for="exTipo">Tipo</label>
+            <select id="exTipo" name="tipo">
+              <option>Manual</option><option>Disco</option><option>Encarte</option><option>Mapa</option>
+              <option>Pôster</option><option>Caixa</option><option selected>Outro</option>
+            </select></div>
+          <div class="linha">
+            <div class="f" style="flex:1 1 220px"><input type="text" id="exLegenda" name="legenda" maxlength="120" placeholder="Legenda (opcional)" aria-label="Legenda"></div>
+            <button class="btn" type="submit" id="exEnviar">Enviar imagens</button>
+          </div>
+        </form>
+      </div>
+      <div class="rodape-ficha" id="rodapeFicha">
+        <div class="grupo">
+          <button class="btn-sec" id="anterior" type="button">‹ Anterior</button>
+          <button class="btn-sec" id="proximo" type="button">Próximo ›</button>
+        </div>
+        <div class="grupo">
+          <span class="bd-linha" style="margin:0"><span class="bd bd-proc" title="DELETE do jogo e fecha o buraco na fileira. Vínculos e extras saem por ON DELETE CASCADE"><b>PROCEDURE</b>sp_remover_jogo</span><span class="bd bd-trigger" title="Grava no log o jogo que saiu"><b>TRIGGER</b>trg_jogo_after_delete</span></span>
+          <button class="btn-perigo" id="btnRemoverDetalhe" type="button">Remover da estante</button>
+          <button class="btn" id="btnEditar" type="button">Editar</button>
+          <span class="bd-linha" style="margin:0"><span class="bd bd-proc" title="Edita os dados e troca a lista de desenvolvedoras numa transação"><b>PROCEDURE</b>sp_atualizar_jogo</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="lightbox" aria-label="Imagem extra">
+  <button class="fechar" id="lbFechar" aria-label="Fechar">×</button>
+  <img class="lb-img" id="lbImg" alt="">
+  <div class="lb-barra">
+    <span id="lbLegenda"></span>
+    <div style="display:flex; gap:8px; flex-wrap:wrap">
+      <button class="btn-sec" id="lbAnterior" type="button">‹</button>
+      <button class="btn-sec" id="lbProximo" type="button">›</button>
+      <button class="btn-perigo" id="lbRemover" type="button">Apagar esta imagem</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ================= Formulário ================= -->
+<dialog id="formDialog" aria-labelledby="formTitulo">
+  <form class="form-jogo" id="formJogo" novalidate>
+    <div class="form-previa" aria-hidden="true">
+      <div class="previa-estante" id="previa"></div>
+      <span id="previaLegenda">Assim ele vai ficar na estante</span>
+    </div>
+    <div class="form-campos">
+      <button type="button" class="fechar" id="formFechar" aria-label="Fechar">×</button>
+      <h2 id="formTitulo">Adicionar jogo</h2>
+      <div class="bd-linha" style="margin:0 0 8px"><span class="bd bd-proc" id="bdCadastrar" title="Jogo novo: INSERT em jogo + um INSERT em jogo_desenvolvedora por estúdio, com START TRANSACTION / COMMIT e ROLLBACK se algo falhar"><b>PROCEDURE</b>sp_cadastrar_jogo</span><span class="bd bd-proc" id="bdAtualizar" title="Edição: UPDATE em jogo e troca dos vínculos, também numa transação"><b>PROCEDURE</b>sp_atualizar_jogo</span><span class="bd bd-trigger" title="Antes de gravar: tira espaços do nome e recusa ano anterior ao console"><b>TRIGGER</b>trg_jogo_before_insert / _update</span><span class="bd bd-trigger" title="Depois de gravar: escreve em log_alteracoes"><b>TRIGGER</b>trg_jogo_after_insert / _update</span></div>
+      <input type="hidden" name="id_jogo" id="fId">
+
+      <div class="grade">
+        <div class="f c4"><label for="fNome">Nome do jogo <span class="bd bd-col" title="jogo.nome. UNIQUE (nome, id_console): o mesmo jogo pode existir em outro console, mas não duas vezes no mesmo"><b>COLUNA</b>VARCHAR(120) NOT NULL</span></label>
+          <input type="text" id="fNome" name="nome" maxlength="120" required autocomplete="off"></div>
+        <div class="f c2"><label for="fAno">Ano de lançamento <span class="bd bd-regra" title="CHECK (ano BETWEEN 1970 AND 2100) e o trigger recusa ano anterior ao lançamento do console"><b>REGRA</b>CHECK + trigger</span></label>
+          <input type="number" id="fAno" name="ano" min="1970" max="2100" required></div>
+        <div class="f c3"><label for="fConsole">Console <span class="bd bd-col" title="Chave estrangeira para console, ON DELETE RESTRICT"><b>COLUNA</b>FK id_console</span></label>
+          <select id="fConsole" name="id_console" required></select></div>
+        <div class="f c3"><label for="fFranquia">Franquia <span class="opcional">(opcional)</span> <span class="bd bd-indice" title="Coluna com índice próprio"><b>ÍNDICE</b>idx_jogo_franquia</span></label>
+          <input type="text" id="fFranquia" name="franquia" maxlength="80" list="listaFranquias" autocomplete="off">
+          <datalist id="listaFranquias"></datalist></div>
+
+        <div class="novo-console" id="blocoNovoConsole" hidden>
+          <div class="f"><label for="fConsoleNome">Nome do novo console <span class="bd bd-tabela" title="O console novo é gravado antes do jogo. Se o jogo for recusado, ele é apagado de novo"><b>TABELA</b>INSERT INTO console</span></label><input type="text" id="fConsoleNome" name="console_nome" maxlength="60"></div>
+          <div class="f"><label for="fConsoleAno">Lançamento</label><input type="number" id="fConsoleAno" name="console_ano" min="1970" max="2100"></div>
+          <div class="f"><label for="fConsoleFab">Fabricante</label><input type="text" id="fConsoleFab" name="console_fabricante" maxlength="60" list="listaFabricantes" autocomplete="off"><datalist id="listaFabricantes"></datalist></div>
+          <div class="c-todo">
+            <div class="f"><label for="fConsoleAlt">Altura da caixa (mm)</label><input type="number" step="0.5" id="fConsoleAlt" name="console_altura_mm"></div>
+            <div class="f"><label for="fConsoleLarg">Largura (mm)</label><input type="number" step="0.5" id="fConsoleLarg" name="console_largura_mm"></div>
+            <div class="f"><label for="fConsoleEsp">Espessura (mm)</label><input type="number" step="0.5" id="fConsoleEsp" name="console_espessura_mm"></div>
+            <div class="f"><label for="fConsoleFormato">Igual a</label>
+              <select id="fConsoleFormato" aria-label="Copiar medidas de um formato conhecido">
+                <option value="">Escolher…</option>
+                <option value="190,135,14">DVD (PS2, Wii)</option>
+                <option value="187,133,14">Xbox 360</option>
+                <option value="170,135,12">Blu-ray (PS4, PS5, Xbox One)</option>
+                <option value="170,135,14">PS3</option>
+                <option value="170,105,11">Switch</option>
+                <option value="125,135,14">DS</option>
+                <option value="125,137,12">3DS</option>
+              </select></div>
+          </div>
+        </div>
+
+        <div class="f c3"><label for="fTipo">Tipo de caixa <span class="bd bd-col" title="jogo.tipo_caixa só aceita os valores da lista"><b>COLUNA</b>ENUM</span></label>
+          <select id="fTipo" name="tipo_caixa">
+            <option>Plástica</option><option>Papelão</option><option>Steelbook</option>
+            <option>Colecionador</option><option>Cartucho avulso</option>
+          </select></div>
+        <div class="f c3"><label class="checar"><input type="checkbox" id="fRetro" name="retrocompativel" value="1"> Roda oficialmente num console mais novo <span class="bd bd-col" title="jogo.retrocompativel"><b>COLUNA</b>BOOLEAN</span></label></div>
+        <div class="f c6"><label for="fDesc">Descrição <span class="opcional">(opcional)</span></label>
+          <textarea id="fDesc" name="descricao" maxlength="2000"></textarea></div>
+        <div class="f c6">
+          <span class="rotulo" id="rotDevs">Desenvolvedoras <span class="opcional">(marque uma ou mais)</span> <span class="bd bd-tabela" title="Cada estúdio marcado vira uma linha na tabela associativa (N:M)"><b>TABELA</b>jogo_desenvolvedora</span></span>
+          <input type="text" id="fFiltroDev" placeholder="Filtrar a lista" aria-label="Filtrar desenvolvedoras" autocomplete="off" style="margin-bottom:6px">
+          <div class="lista-devs" id="listaDevs" role="group" aria-labelledby="rotDevs"></div>
+          <div class="linha-dev">
+            <input type="text" id="fNovaDev" maxlength="80" placeholder="Não está na lista? Digite o nome" aria-label="Nova desenvolvedora">
+            <label><input type="checkbox" id="fNovaDevExiste" checked> ainda existe</label>
+            <button type="button" class="btn-sec" id="btnNovaDev">Incluir</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="secao">Imagens da caixa <span class="bd bd-proc" title="Guarda o caminho dos arquivos em jogo.imagem_capa, imagem_lombada e imagem_contracapa. NULL mantém, vazio remove"><b>PROCEDURE</b>sp_definir_imagens</span></div>
+      <div class="segmentado" role="group" aria-label="Como enviar as imagens">
+        <button type="button" id="modoEncarte" aria-pressed="true">Encarte inteiro</button>
+        <button type="button" id="modoSeparadas" aria-pressed="false">Imagens separadas</button>
+      </div>
+      <div id="blocoEncarte">
+        <div class="f">
+          <label for="fEncarte">Imagem do encarte (verso + lombada + frente, como sai do scanner)</label>
+          <input type="file" id="fEncarte" accept="image/jpeg,image/png,image/webp">
+          <div class="ajuda" id="ajudaEncarte">A página divide sozinha pela medida da caixa do console. Se a lombada ficar fora do lugar, arraste as duas linhas.</div>
+        </div>
+        <div id="editorEncarte" hidden>
+          <div class="encarte-palco" id="encartePalco">
+            <img id="encarteImg" alt="Encarte enviado">
+            <div class="zona z-verso" id="zVerso"><span>Verso</span></div>
+            <div class="zona z-lombada" id="zLombada"><span>Lombada</span></div>
+            <div class="zona z-frente" id="zFrente"><span>Frente</span></div>
+            <div class="corte" id="corte0" tabindex="0" role="slider" aria-label="Início da lombada" aria-valuemin="0" aria-valuemax="100"></div>
+            <div class="corte" id="corte1" tabindex="0" role="slider" aria-label="Fim da lombada" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+          <div class="encarte-acoes">
+            <button type="button" class="btn-sec" id="encarteReset">Voltar para a medida do console</button>
+            <span id="encarteInfo"></span>
+          </div>
+        </div>
+      </div>
+      <div id="blocoSeparadas" hidden>
+        <div class="imagens-separadas">
+          <div class="slot-img" data-campo="imagem_capa"><div class="rotulo f"><span class="rotulo">Frente (capa)</span></div><div class="miniatura"></div>
+            <input type="file" name="imagem_capa" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Foto da frente">
+            <label class="rem" hidden><input type="checkbox" name="remover_imagem_capa" value="1"> remover a atual</label></div>
+          <div class="slot-img" data-campo="imagem_lombada"><div class="rotulo f"><span class="rotulo">Lombada</span></div><div class="miniatura"></div>
+            <input type="file" name="imagem_lombada" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Foto da lombada">
+            <label class="rem" hidden><input type="checkbox" name="remover_imagem_lombada" value="1"> remover a atual</label></div>
+          <div class="slot-img" data-campo="imagem_contracapa"><div class="rotulo f"><span class="rotulo">Verso (contracapa)</span></div><div class="miniatura"></div>
+            <input type="file" name="imagem_contracapa" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Foto do verso">
+            <label class="rem" hidden><input type="checkbox" name="remover_imagem_contracapa" value="1"> remover a atual</label></div>
+        </div>
+      </div>
+
+      <div class="secao">Lugar na estante de verdade <span class="bd bd-proc" title="Grava jogo.prateleira e jogo.posicao abrindo espaço na fileira"><b>PROCEDURE</b>sp_definir_posicao</span><span class="bd bd-regra" title="Coluna criada com ALTER TABLE: prateleira entre 0 e 20, posição maior que zero"><b>REGRA</b>CHECK ck_jogo_lugar</span></div>
+      <div class="grade">
+        <div class="f c2"><label for="fPrateleira">Onde fica</label>
+          <select id="fPrateleira" name="prateleira">
+            <option value="">Sem lugar definido</option>
+            <option value="0">Pilha deitada</option>
+            <option value="1">Fileira 1 (a de cima)</option>
+            <option value="2">Fileira 2</option>
+            <option value="3">Fileira 3</option>
+            <option value="4">Fileira 4</option>
+            <option value="5">Fileira 5</option>
+            <option value="6">Fileira 6</option>
+          </select></div>
+        <div class="f c2"><label for="fPosicao">Posição</label>
+          <input type="number" min="1" max="999" step="1" id="fPosicao" name="posicao" placeholder="no fim"></div>
+        <div class="c2 ajuda" id="ajudaPosicao" style="align-self:end">Contando da esquerda (na pilha, de cima). Os jogos dali em diante andam uma casa.</div>
+      </div>
+
+      <div class="secao">Medidas desta caixa <span class="opcional">(só se for diferente do padrão do console)</span> <span class="bd bd-proc" title="NULL = usa a medida do console (3FN: a medida padrão fica só em console)"><b>PROCEDURE</b>sp_definir_medidas</span></div>
+      <div class="grade">
+        <div class="f c2"><label for="fAltura">Altura (mm)</label><input type="number" step="0.5" min="20" max="400" id="fAltura" name="altura_mm"></div>
+        <div class="f c2"><label for="fEspessura">Espessura da lombada (mm)</label><input type="number" step="0.5" min="3" max="150" id="fEspessura" name="espessura_mm"></div>
+        <div class="c2 ajuda" id="ajudaMedidas" style="align-self:end"></div>
+      </div>
+
+      <div class="erro-form" id="formErro" role="alert" hidden></div>
+      <div class="acoes-form" id="acoesForm">
+        <button type="button" class="btn-perigo" id="formRemover" hidden>Remover da estante</button>
+        <div class="grupo">
+          <button type="button" class="btn-sec" id="formCancelar">Cancelar</button>
+          <button type="submit" class="btn" id="formSalvar">Salvar jogo</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<!-- ================= Ajustes ================= -->
+<dialog id="ajustes" aria-labelledby="ajustesTitulo">
+  <div class="ajustes">
+    <button type="button" class="fechar" id="ajustesFechar" aria-label="Fechar">×</button>
+    <h2 id="ajustesTitulo">Tamanho e medidas</h2>
+    <p>As caixas são desenhadas com as medidas reais em milímetros. Aqui você escolhe quantos pixels vale cada milímetro.</p>
+
+    <div class="secao">Tamanho na tela</div>
+    <div class="linha-ajuste">
+      <input type="range" id="escalaTela" min="0.8" max="4" step="0.05" aria-label="Escala na tela">
+      <output id="escalaTelaTxt"></output>
+    </div>
+
+    <div class="secao">Tamanho real (para o projetor)</div>
+    <p>Abra esta tela no projetor (ou no monitor que vai usar), meça a régua abaixo com uma régua de verdade e digite quanto deu. Ela deveria ter exatamente 10 cm.</p>
+    <div class="regua-wrap"><div class="regua" id="regua"><span>deveria ter 100 mm</span></div></div>
+    <div class="linha-ajuste">
+      <label for="medidaRegua">Medi</label>
+      <input type="number" id="medidaRegua" min="10" max="2000" step="0.5" placeholder="ex.: 87">
+      <span>mm</span>
+      <button class="btn-sec" type="button" id="aplicarRegua">Calibrar</button>
+      <output id="escalaRealTxt"></output>
+    </div>
+    <div class="linha-ajuste">
+      <label for="prateleiraLargura">Largura útil da prateleira</label>
+      <input type="number" id="prateleiraLargura" min="100" max="5000" step="1"> <span>mm</span>
+      <label for="prateleiraAltura">Distância entre prateleiras</label>
+      <input type="number" id="prateleiraAltura" min="50" max="1000" step="1"> <span>mm</span>
+    </div>
+
+    <div class="secao">Medidas das caixas por console <span class="bd bd-proc" title="Atualiza console.altura_mm, largura_mm e espessura_mm"><b>PROCEDURE</b>sp_definir_medidas_console</span></div>
+    <p>Padrão de cada console, em mm. Jogos com caixa diferente (colecionador, steelbook) podem ter medida própria na edição do jogo.</p>
+    <table class="medidas" id="tabelaMedidas">
+      <thead><tr><th>Console</th><th>Altura</th><th>Largura</th><th>Espessura</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center">
+      <span class="ajuda" id="medidasStatus"></span>
+      <button class="btn" type="button" id="salvarMedidas">Salvar medidas</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+/* =====================================================================
+   Dados de exemplo (mesmo conteúdo do banco_jogos.sql).
+   Usados só quando a página é aberta sem o servidor (sem api.php).
+   ===================================================================== */
+const DADOS_EXEMPLO = /*__DADOS__*/{"fonte": "exemplo", "versao": 3, "jogos": [{"id_jogo": 95, "jogo": "Kinect: Disneyland Adventures", "franquia": null, "ano_jogo": 2011, "tipo_caixa": "Plástica", "descricao": "Precisa do Kinect.", "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 17, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Frontier Developments", "ids_desenvolvedoras": [87]}, {"id_jogo": 93, "jogo": "Nike+ Kinect Training", "franquia": null, "ano_jogo": 2012, "tipo_caixa": "Plástica", "descricao": "Precisa do Kinect.", "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 15, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Sumo Digital", "ids_desenvolvedoras": [85]}, {"id_jogo": 44, "jogo": "Bound by Flame", "franquia": null, "ano_jogo": 2014, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 0, "posicao": 6, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Spiders", "ids_desenvolvedoras": [33]}, {"id_jogo": 104, "jogo": "Assassin's Creed III", "franquia": "Assassin's Creed", "ano_jogo": 2012, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 26, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Ubisoft Montreal", "ids_desenvolvedoras": [43]}, {"id_jogo": 103, "jogo": "Assassin's Creed IV: Black Flag", "franquia": "Assassin's Creed", "ano_jogo": 2013, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 25, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Ubisoft Montreal", "ids_desenvolvedoras": [43]}, {"id_jogo": 43, "jogo": "Battlefield 4", "franquia": "Battlefield", "ano_jogo": 2013, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 0, "posicao": 5, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "DICE", "ids_desenvolvedoras": [32]}, {"id_jogo": 86, "jogo": "Borderlands 2", "franquia": "Borderlands", "ano_jogo": 2012, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 8, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Gearbox Software", "ids_desenvolvedoras": [77]}, {"id_jogo": 102, "jogo": "Call of Duty: Modern Warfare 3", "franquia": "Call of Duty", "ano_jogo": 2011, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 24, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Infinity Ward / Sledgehammer Games", "ids_desenvolvedoras": [64, 95]}, {"id_jogo": 101, "jogo": "Call of Duty: Ghosts", "franquia": "Call of Duty", "ano_jogo": 2013, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 23, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Infinity Ward", "ids_desenvolvedoras": [64]}, {"id_jogo": 96, "jogo": "Dance Central 3", "franquia": "Dance Central", "ano_jogo": 2012, "tipo_caixa": "Plástica", "descricao": "Precisa do Kinect.", "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 18, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Harmonix", "ids_desenvolvedoras": [88]}, {"id_jogo": 107, "jogo": "FIFA 14", "franquia": "FIFA", "ano_jogo": 2013, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 30, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "EA Vancouver", "ids_desenvolvedoras": [44]}, {"id_jogo": 108, "jogo": "FIFA 15", "franquia": "FIFA", "ano_jogo": 2014, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 31, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "EA Vancouver", "ids_desenvolvedoras": [44]}, {"id_jogo": 110, "jogo": "FIFA 17", "franquia": "FIFA", "ano_jogo": 2016, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 33, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "EA Vancouver", "ids_desenvolvedoras": [44]}, {"id_jogo": 99, "jogo": "Game Party: In Motion", "franquia": "Game Party", "ano_jogo": 2010, "tipo_caixa": "Plástica", "descricao": "Precisa do Kinect.", "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 21, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "FarSight Studios", "ids_desenvolvedoras": [91]}, {"id_jogo": 20, "jogo": "Gears of War", "franquia": "Gears of War", "ano_jogo": 2006, "tipo_caixa": "Plástica", "descricao": "Marcus Fenix e o Esquadrão Delta lutam contra a Horda Locust no planeta Sera. Popularizou o tiro em terceira pessoa com cobertura.", "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 28, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Epic Games", "ids_desenvolvedoras": [22]}, {"id_jogo": 106, "jogo": "Gears of War 2", "franquia": "Gears of War", "ano_jogo": 2008, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 29, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Epic Games", "ids_desenvolvedoras": [22]}, {"id_jogo": 83, "jogo": "Grand Theft Auto V", "franquia": "Grand Theft Auto", "ano_jogo": 2013, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 4, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Rockstar North", "ids_desenvolvedoras": [74]}, {"id_jogo": 19, "jogo": "Halo 3", "franquia": "Halo", "ano_jogo": 2007, "tipo_caixa": "Plástica", "descricao": "Master Chief e o Arbiter encerram a guerra contra o Covenant e o Flood, fechando a trilogia original.", "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 7, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Bungie", "ids_desenvolvedoras": [21]}, {"id_jogo": 97, "jogo": "Just Dance 2015", "franquia": "Just Dance", "ano_jogo": 2014, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 19, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Ubisoft Paris", "ids_desenvolvedoras": [89]}, {"id_jogo": 98, "jogo": "Just Dance 2017", "franquia": "Just Dance", "ano_jogo": 2016, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 20, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Ubisoft Paris", "ids_desenvolvedoras": [89]}, {"id_jogo": 89, "jogo": "LEGO Pirates of the Caribbean: The Video Game", "franquia": "LEGO", "ano_jogo": 2011, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 11, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "TT Games", "ids_desenvolvedoras": [41]}, {"id_jogo": 90, "jogo": "LEGO Marvel Super Heroes", "franquia": "LEGO", "ano_jogo": 2013, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 12, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "TT Games", "ids_desenvolvedoras": [41]}, {"id_jogo": 85, "jogo": "The LEGO Movie Videogame", "franquia": "LEGO", "ano_jogo": 2014, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 6, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "TT Games", "ids_desenvolvedoras": [41]}, {"id_jogo": 80, "jogo": "Metal Gear Solid V: The Phantom Pain", "franquia": "Metal Gear", "ano_jogo": 2015, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 1, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Kojima Productions", "ids_desenvolvedoras": [70]}, {"id_jogo": 87, "jogo": "Minecraft: Xbox 360 Edition", "franquia": "Minecraft", "ano_jogo": 2012, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 9, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "4J Studios / Mojang Studios", "ids_desenvolvedoras": [38, 39]}, {"id_jogo": 82, "jogo": "Need for Speed: Hot Pursuit", "franquia": "Need for Speed", "ano_jogo": 2010, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 3, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Criterion Games", "ids_desenvolvedoras": [73]}, {"id_jogo": 100, "jogo": "Ninja Gaiden 3: Razor's Edge", "franquia": "Ninja Gaiden", "ano_jogo": 2013, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 22, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Team Ninja", "ids_desenvolvedoras": [59]}, {"id_jogo": 109, "jogo": "Pro Evolution Soccer 2014", "franquia": "Pro Evolution Soccer", "ano_jogo": 2013, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 32, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "PES Productions", "ids_desenvolvedoras": [49]}, {"id_jogo": 91, "jogo": "Rapala Pro Bass Fishing", "franquia": "Rapala", "ano_jogo": 2010, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 13, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "FUN Labs", "ids_desenvolvedoras": [83]}, {"id_jogo": 88, "jogo": "Resident Evil 5", "franquia": "Resident Evil", "ano_jogo": 2009, "tipo_caixa": "Plástica", "descricao": "Edição Platinum Hits.", "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 10, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Capcom", "ids_desenvolvedoras": [75]}, {"id_jogo": 84, "jogo": "Resident Evil: Revelations", "franquia": "Resident Evil", "ano_jogo": 2013, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 5, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Capcom", "ids_desenvolvedoras": [75]}, {"id_jogo": 105, "jogo": "Skylanders: Spyro's Adventure", "franquia": "Skylanders", "ano_jogo": 2011, "tipo_caixa": "Plástica", "descricao": "Confirmar na caixa se é Spyro's Adventure ou Giants.", "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 27, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Toys for Bob", "ids_desenvolvedoras": [98]}, {"id_jogo": 92, "jogo": "Kinect Star Wars", "franquia": "Star Wars", "ano_jogo": 2012, "tipo_caixa": "Plástica", "descricao": "Precisa do Kinect.", "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 14, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Terminal Reality", "ids_desenvolvedoras": [84]}, {"id_jogo": 81, "jogo": "Titanfall", "franquia": "Titanfall", "ano_jogo": 2014, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 2, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Bluepoint Games / Respawn Entertainment", "ids_desenvolvedoras": [72, 71]}, {"id_jogo": 94, "jogo": "Your Shape: Fitness Evolved", "franquia": "Your Shape", "ano_jogo": 2010, "tipo_caixa": "Plástica", "descricao": "Precisa do Kinect.", "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 2, "posicao": 16, "id_console": 5, "console": "Xbox 360", "ano_console": 2005, "fabricante": "Microsoft", "altura_console_mm": 187, "largura_console_mm": 133, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Ubisoft Montreal", "ids_desenvolvedoras": [43]}, {"id_jogo": 66, "jogo": "Assassin's Creed II", "franquia": "Assassin's Creed", "ano_jogo": 2009, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 23, "id_console": 6, "console": "PlayStation 3", "ano_console": 2006, "fabricante": "Sony", "altura_console_mm": 170, "largura_console_mm": 135, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Ubisoft Montreal", "ids_desenvolvedoras": [43]}, {"id_jogo": 67, "jogo": "Batman: Arkham Asylum Game of the Year Edition", "franquia": "Batman: Arkham", "ano_jogo": 2010, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 24, "id_console": 6, "console": "PlayStation 3", "ano_console": 2006, "fabricante": "Sony", "altura_console_mm": 170, "largura_console_mm": 135, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Rocksteady Studios", "ids_desenvolvedoras": [35]}, {"id_jogo": 74, "jogo": "Call of Duty: Modern Warfare 2", "franquia": "Call of Duty", "ano_jogo": 2009, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 31, "id_console": 6, "console": "PlayStation 3", "ano_console": 2006, "fabricante": "Sony", "altura_console_mm": 170, "largura_console_mm": 135, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Infinity Ward", "ids_desenvolvedoras": [64]}, {"id_jogo": 73, "jogo": "Call of Duty: Black Ops", "franquia": "Call of Duty", "ano_jogo": 2010, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 30, "id_console": 6, "console": "PlayStation 3", "ano_console": 2006, "fabricante": "Sony", "altura_console_mm": 170, "largura_console_mm": 135, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Treyarch", "ids_desenvolvedoras": [63]}, {"id_jogo": 77, "jogo": "FIFA 12", "franquia": "FIFA", "ano_jogo": 2011, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 34, "id_console": 6, "console": "PlayStation 3", "ano_console": 2006, "fabricante": "Sony", "altura_console_mm": 170, "largura_console_mm": 135, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "EA Vancouver", "ids_desenvolvedoras": [44]}, {"id_jogo": 78, "jogo": "FIFA 14", "franquia": "FIFA", "ano_jogo": 2013, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 35, "id_console": 6, "console": "PlayStation 3", "ano_console": 2006, "fabricante": "Sony", "altura_console_mm": 170, "largura_console_mm": 135, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "EA Vancouver", "ids_desenvolvedoras": [44]}, {"id_jogo": 79, "jogo": "FIFA 15", "franquia": "FIFA", "ano_jogo": 2014, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 36, "id_console": 6, "console": "PlayStation 3", "ano_console": 2006, "fabricante": "Sony", "altura_console_mm": 170, "largura_console_mm": 135, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "EA Vancouver", "ids_desenvolvedoras": [44]}, {"id_jogo": 68, "jogo": "Gran Turismo 5 Prologue", "franquia": "Gran Turismo", "ano_jogo": 2007, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 25, "id_console": 6, "console": "PlayStation 3", "ano_console": 2006, "fabricante": "Sony", "altura_console_mm": 170, "largura_console_mm": 135, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Polyphony Digital", "ids_desenvolvedoras": [55]}, {"id_jogo": 65, "jogo": "Gran Turismo 5", "franquia": "Gran Turismo", "ano_jogo": 2010, "tipo_caixa": "Plástica", "descricao": "Edição Favoritos.", "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 22, "id_console": 6, "console": "PlayStation 3", "ano_console": 2006, "fabricante": "Sony", "altura_console_mm": 170, "largura_console_mm": 135, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Polyphony Digital", "ids_desenvolvedoras": [55]}, {"id_jogo": 70, "jogo": "LEGO Batman 3: Beyond Gotham", "franquia": "LEGO", "ano_jogo": 2014, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 27, "id_console": 6, "console": "PlayStation 3", "ano_console": 2006, "fabricante": "Sony", "altura_console_mm": 170, "largura_console_mm": 135, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "TT Games", "ids_desenvolvedoras": [41]}, {"id_jogo": 76, "jogo": "Mortal Kombat vs. DC Universe", "franquia": "Mortal Kombat", "ano_jogo": 2008, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 33, "id_console": 6, "console": "PlayStation 3", "ano_console": 2006, "fabricante": "Sony", "altura_console_mm": 170, "largura_console_mm": 135, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Midway Games", "ids_desenvolvedoras": [66]}, {"id_jogo": 69, "jogo": "Ninja Gaiden Sigma 2", "franquia": "Ninja Gaiden", "ano_jogo": 2009, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 26, "id_console": 6, "console": "PlayStation 3", "ano_console": 2006, "fabricante": "Sony", "altura_console_mm": 170, "largura_console_mm": 135, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Team Ninja", "ids_desenvolvedoras": [59]}, {"id_jogo": 71, "jogo": "South Park: The Stick of Truth", "franquia": "South Park", "ano_jogo": 2014, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 28, "id_console": 6, "console": "PlayStation 3", "ano_console": 2006, "fabricante": "Sony", "altura_console_mm": 170, "largura_console_mm": 135, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Obsidian Entertainment", "ids_desenvolvedoras": [61]}, {"id_jogo": 75, "jogo": "Sports Champions 2", "franquia": "Sports Champions", "ano_jogo": 2012, "tipo_caixa": "Plástica", "descricao": "Precisa do PlayStation Move.", "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 32, "id_console": 6, "console": "PlayStation 3", "ano_console": 2006, "fabricante": "Sony", "altura_console_mm": 170, "largura_console_mm": 135, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Zindagi Games", "ids_desenvolvedoras": [65]}, {"id_jogo": 72, "jogo": "Thief", "franquia": "Thief", "ano_jogo": 2014, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 29, "id_console": 6, "console": "PlayStation 3", "ano_console": 2006, "fabricante": "Sony", "altura_console_mm": 170, "largura_console_mm": 135, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Eidos-Montréal", "ids_desenvolvedoras": [62]}, {"id_jogo": 22, "jogo": "Uncharted 2: Among Thieves", "franquia": "Uncharted", "ano_jogo": 2009, "tipo_caixa": "Plástica", "descricao": "Nathan Drake segue o rastro da frota perdida de Marco Polo em busca da lendária Shambhala.", "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 21, "id_console": 6, "console": "PlayStation 3", "ano_console": 2006, "fabricante": "Sony", "altura_console_mm": 170, "largura_console_mm": 135, "espessura_console_mm": 14, "qtd_extras": 0, "desenvolvedoras": "Naughty Dog", "ids_desenvolvedoras": [16]}, {"id_jogo": 50, "jogo": "Project Spark", "franquia": null, "ano_jogo": 2014, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 6, "id_console": 11, "console": "Xbox One", "ano_console": 2013, "fabricante": "Microsoft", "altura_console_mm": 171, "largura_console_mm": 135, "espessura_console_mm": 12, "qtd_extras": 0, "desenvolvedoras": "Team Dakota", "ids_desenvolvedoras": [40]}, {"id_jogo": 61, "jogo": "Immortals Fenyx Rising", "franquia": null, "ano_jogo": 2020, "tipo_caixa": "Plástica", "descricao": "Caixa Xbox One / Xbox Series X.", "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 17, "id_console": 11, "console": "Xbox One", "ano_console": 2013, "fabricante": "Microsoft", "altura_console_mm": 171, "largura_console_mm": 135, "espessura_console_mm": 12, "qtd_extras": 0, "desenvolvedoras": "Ubisoft Quebec", "ids_desenvolvedoras": [51]}, {"id_jogo": 62, "jogo": "Back 4 Blood", "franquia": null, "ano_jogo": 2021, "tipo_caixa": "Plástica", "descricao": "Caixa Xbox One / Xbox Series X.", "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 18, "id_console": 11, "console": "Xbox One", "ano_console": 2013, "fabricante": "Microsoft", "altura_console_mm": 171, "largura_console_mm": 135, "espessura_console_mm": 12, "qtd_extras": 0, "desenvolvedoras": "Turtle Rock Studios", "ids_desenvolvedoras": [52]}, {"id_jogo": 57, "jogo": "Assassin's Creed Valhalla", "franquia": "Assassin's Creed", "ano_jogo": 2020, "tipo_caixa": "Plástica", "descricao": "Caixa Xbox One / Xbox Series X.", "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 13, "id_console": 11, "console": "Xbox One", "ano_console": 2013, "fabricante": "Microsoft", "altura_console_mm": 171, "largura_console_mm": 135, "espessura_console_mm": 12, "qtd_extras": 0, "desenvolvedoras": "Ubisoft Montreal", "ids_desenvolvedoras": [43]}, {"id_jogo": 46, "jogo": "Batman: Arkham Knight", "franquia": "Batman: Arkham", "ano_jogo": 2015, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 2, "id_console": 11, "console": "Xbox One", "ano_console": 2013, "fabricante": "Microsoft", "altura_console_mm": 171, "largura_console_mm": 135, "espessura_console_mm": 12, "qtd_extras": 0, "desenvolvedoras": "Rocksteady Studios", "ids_desenvolvedoras": [35]}, {"id_jogo": 45, "jogo": "Deadpool", "franquia": "Deadpool", "ano_jogo": 2015, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 1, "id_console": 11, "console": "Xbox One", "ano_console": 2013, "fabricante": "Microsoft", "altura_console_mm": 171, "largura_console_mm": 135, "espessura_console_mm": 12, "qtd_extras": 0, "desenvolvedoras": "High Moon Studios", "ids_desenvolvedoras": [34]}, {"id_jogo": 54, "jogo": "EA Sports UFC", "franquia": "EA Sports UFC", "ano_jogo": 2014, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 10, "id_console": 11, "console": "Xbox One", "ano_console": 2013, "fabricante": "Microsoft", "altura_console_mm": 171, "largura_console_mm": 135, "espessura_console_mm": 12, "qtd_extras": 0, "desenvolvedoras": "EA Vancouver", "ids_desenvolvedoras": [44]}, {"id_jogo": 58, "jogo": "Far Cry Primal", "franquia": "Far Cry", "ano_jogo": 2016, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 14, "id_console": 11, "console": "Xbox One", "ano_console": 2013, "fabricante": "Microsoft", "altura_console_mm": 171, "largura_console_mm": 135, "espessura_console_mm": 12, "qtd_extras": 0, "desenvolvedoras": "Ubisoft Montreal", "ids_desenvolvedoras": [43]}, {"id_jogo": 64, "jogo": "Far Cry 6", "franquia": "Far Cry", "ano_jogo": 2021, "tipo_caixa": "Plástica", "descricao": "Caixa Xbox One / Xbox Series X.", "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 20, "id_console": 11, "console": "Xbox One", "ano_console": 2013, "fabricante": "Microsoft", "altura_console_mm": 171, "largura_console_mm": 135, "espessura_console_mm": 12, "qtd_extras": 0, "desenvolvedoras": "Ubisoft Toronto", "ids_desenvolvedoras": [54]}, {"id_jogo": 55, "jogo": "FIFA 15", "franquia": "FIFA", "ano_jogo": 2014, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 11, "id_console": 11, "console": "Xbox One", "ano_console": 2013, "fabricante": "Microsoft", "altura_console_mm": 171, "largura_console_mm": 135, "espessura_console_mm": 12, "qtd_extras": 0, "desenvolvedoras": "EA Vancouver", "ids_desenvolvedoras": [44]}, {"id_jogo": 63, "jogo": "Gears of War 4", "franquia": "Gears of War", "ano_jogo": 2016, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 19, "id_console": 11, "console": "Xbox One", "ano_console": 2013, "fabricante": "Microsoft", "altura_console_mm": 171, "largura_console_mm": 135, "espessura_console_mm": 12, "qtd_extras": 0, "desenvolvedoras": "The Coalition", "ids_desenvolvedoras": [53]}, {"id_jogo": 60, "jogo": "Injustice 2", "franquia": "Injustice", "ano_jogo": 2017, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 16, "id_console": 11, "console": "Xbox One", "ano_console": 2013, "fabricante": "Microsoft", "altura_console_mm": 171, "largura_console_mm": 135, "espessura_console_mm": 12, "qtd_extras": 0, "desenvolvedoras": "NetherRealm Studios", "ids_desenvolvedoras": [36]}, {"id_jogo": 48, "jogo": "Kinect Sports Rivals", "franquia": "Kinect Sports", "ano_jogo": 2014, "tipo_caixa": "Plástica", "descricao": "Precisa do Kinect.", "retrocompativel": false, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 4, "id_console": 11, "console": "Xbox One", "ano_console": 2013, "fabricante": "Microsoft", "altura_console_mm": 171, "largura_console_mm": 135, "espessura_console_mm": 12, "qtd_extras": 0, "desenvolvedoras": "Rare", "ids_desenvolvedoras": [37]}, {"id_jogo": 51, "jogo": "LEGO Marvel Super Heroes", "franquia": "LEGO", "ano_jogo": 2013, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 7, "id_console": 11, "console": "Xbox One", "ano_console": 2013, "fabricante": "Microsoft", "altura_console_mm": 171, "largura_console_mm": 135, "espessura_console_mm": 12, "qtd_extras": 0, "desenvolvedoras": "TT Games", "ids_desenvolvedoras": [41]}, {"id_jogo": 56, "jogo": "LEGO Batman 3: Beyond Gotham", "franquia": "LEGO", "ano_jogo": 2014, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 12, "id_console": 11, "console": "Xbox One", "ano_console": 2013, "fabricante": "Microsoft", "altura_console_mm": 171, "largura_console_mm": 135, "espessura_console_mm": 12, "qtd_extras": 0, "desenvolvedoras": "TT Games", "ids_desenvolvedoras": [41]}, {"id_jogo": 49, "jogo": "Minecraft: Xbox One Edition", "franquia": "Minecraft", "ano_jogo": 2014, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 5, "id_console": 11, "console": "Xbox One", "ano_console": 2013, "fabricante": "Microsoft", "altura_console_mm": 171, "largura_console_mm": 135, "espessura_console_mm": 12, "qtd_extras": 0, "desenvolvedoras": "4J Studios / Mojang Studios", "ids_desenvolvedoras": [38, 39]}, {"id_jogo": 47, "jogo": "Mortal Kombat XL", "franquia": "Mortal Kombat", "ano_jogo": 2016, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 3, "id_console": 11, "console": "Xbox One", "ano_console": 2013, "fabricante": "Microsoft", "altura_console_mm": 171, "largura_console_mm": 135, "espessura_console_mm": 12, "qtd_extras": 0, "desenvolvedoras": "NetherRealm Studios", "ids_desenvolvedoras": [36]}, {"id_jogo": 59, "jogo": "Pro Evolution Soccer 2016", "franquia": "Pro Evolution Soccer", "ano_jogo": 2015, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 15, "id_console": 11, "console": "Xbox One", "ano_console": 2013, "fabricante": "Microsoft", "altura_console_mm": 171, "largura_console_mm": 135, "espessura_console_mm": 12, "qtd_extras": 0, "desenvolvedoras": "PES Productions", "ids_desenvolvedoras": [49]}, {"id_jogo": 53, "jogo": "Tom Clancy's Rainbow Six Siege", "franquia": "Rainbow Six", "ano_jogo": 2015, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 9, "id_console": 11, "console": "Xbox One", "ano_console": 2013, "fabricante": "Microsoft", "altura_console_mm": 171, "largura_console_mm": 135, "espessura_console_mm": 12, "qtd_extras": 0, "desenvolvedoras": "Ubisoft Montreal", "ids_desenvolvedoras": [43]}, {"id_jogo": 52, "jogo": "Rayman Legends", "franquia": "Rayman", "ano_jogo": 2014, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 1, "posicao": 8, "id_console": 11, "console": "Xbox One", "ano_console": 2013, "fabricante": "Microsoft", "altura_console_mm": 171, "largura_console_mm": 135, "espessura_console_mm": 12, "qtd_extras": 0, "desenvolvedoras": "Ubisoft Montpellier", "ids_desenvolvedoras": [42]}, {"id_jogo": 42, "jogo": "Teenage Mutant Ninja Turtles: Mutants in Manhattan", "franquia": "Teenage Mutant Ninja Turtles", "ano_jogo": 2016, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 0, "posicao": 4, "id_console": 11, "console": "Xbox One", "ano_console": 2013, "fabricante": "Microsoft", "altura_console_mm": 171, "largura_console_mm": 135, "espessura_console_mm": 12, "qtd_extras": 0, "desenvolvedoras": "PlatinumGames", "ids_desenvolvedoras": [28]}, {"id_jogo": 41, "jogo": "The Amazing Spider-Man 2", "franquia": "The Amazing Spider-Man", "ano_jogo": 2014, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 0, "posicao": 3, "id_console": 11, "console": "Xbox One", "ano_console": 2013, "fabricante": "Microsoft", "altura_console_mm": 171, "largura_console_mm": 135, "espessura_console_mm": 12, "qtd_extras": 0, "desenvolvedoras": "Beenox", "ids_desenvolvedoras": [30]}, {"id_jogo": 39, "jogo": "Mario Kart 8 Deluxe", "franquia": "Mario Kart", "ano_jogo": 2017, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 0, "posicao": 1, "id_console": 9, "console": "Nintendo Switch", "ano_console": 2017, "fabricante": "Nintendo", "altura_console_mm": 170, "largura_console_mm": 105, "espessura_console_mm": 11, "qtd_extras": 0, "desenvolvedoras": "Nintendo EPD", "ids_desenvolvedoras": [27]}, {"id_jogo": 40, "jogo": "NieR:Automata The End of YoRHa Edition", "franquia": "NieR", "ano_jogo": 2022, "tipo_caixa": "Plástica", "descricao": null, "retrocompativel": true, "imagem_capa": null, "imagem_lombada": null, "imagem_contracapa": null, "altura_jogo_mm": null, "espessura_jogo_mm": null, "prateleira": 0, "posicao": 2, "id_console": 9, "console": "Nintendo Switch", "ano_console": 2017, "fabricante": "Nintendo", "altura_console_mm": 170, "largura_console_mm": 105, "espessura_console_mm": 11, "qtd_extras": 0, "desenvolvedoras": "PlatinumGames / Virtuos", "ids_desenvolvedoras": [28, 29]}], "desenvolvedoras": [{"id_desenvolvedora": 38, "nome": "4J Studios", "ainda_existe": true, "descricao": null, "qtd_jogos": 2}, {"id_desenvolvedora": 30, "nome": "Beenox", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 72, "nome": "Bluepoint Games", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 21, "nome": "Bungie", "ainda_existe": true, "descricao": "Estúdio americano criador de Halo e Destiny.", "qtd_jogos": 1}, {"id_desenvolvedora": 75, "nome": "Capcom", "ainda_existe": true, "descricao": null, "qtd_jogos": 2}, {"id_desenvolvedora": 73, "nome": "Criterion Games", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 32, "nome": "DICE", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 44, "nome": "EA Vancouver", "ainda_existe": true, "descricao": "Estúdio da Electronic Arts no Canadá (antes chamado EA Canada), responsável por FIFA e EA Sports UFC.", "qtd_jogos": 8}, {"id_desenvolvedora": 62, "nome": "Eidos-Montréal", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 22, "nome": "Epic Games", "ainda_existe": true, "descricao": "Criadora da Unreal Engine, de Gears of War e Fortnite.", "qtd_jogos": 2}, {"id_desenvolvedora": 91, "nome": "FarSight Studios", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 87, "nome": "Frontier Developments", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 83, "nome": "FUN Labs", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 77, "nome": "Gearbox Software", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 88, "nome": "Harmonix", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 34, "nome": "High Moon Studios", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 64, "nome": "Infinity Ward", "ainda_existe": true, "descricao": "Estúdio que criou Call of Duty.", "qtd_jogos": 3}, {"id_desenvolvedora": 70, "nome": "Kojima Productions", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 66, "nome": "Midway Games", "ainda_existe": false, "descricao": "Criadora original de Mortal Kombat, faliu em 2009.", "qtd_jogos": 1}, {"id_desenvolvedora": 39, "nome": "Mojang Studios", "ainda_existe": true, "descricao": null, "qtd_jogos": 2}, {"id_desenvolvedora": 16, "nome": "Naughty Dog", "ainda_existe": true, "descricao": "Estúdio da Sony criador de Crash Bandicoot, Uncharted e The Last of Us.", "qtd_jogos": 1}, {"id_desenvolvedora": 36, "nome": "NetherRealm Studios", "ainda_existe": true, "descricao": "Estúdio da Warner Bros. de Mortal Kombat e Injustice.", "qtd_jogos": 2}, {"id_desenvolvedora": 27, "nome": "Nintendo EPD", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 61, "nome": "Obsidian Entertainment", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 49, "nome": "PES Productions", "ainda_existe": true, "descricao": null, "qtd_jogos": 2}, {"id_desenvolvedora": 28, "nome": "PlatinumGames", "ainda_existe": true, "descricao": null, "qtd_jogos": 2}, {"id_desenvolvedora": 55, "nome": "Polyphony Digital", "ainda_existe": true, "descricao": "Estúdio da Sony criador de Gran Turismo.", "qtd_jogos": 2}, {"id_desenvolvedora": 37, "nome": "Rare", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 71, "nome": "Respawn Entertainment", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 74, "nome": "Rockstar North", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 35, "nome": "Rocksteady Studios", "ainda_existe": true, "descricao": "Estúdio britânico da série Batman: Arkham.", "qtd_jogos": 2}, {"id_desenvolvedora": 95, "nome": "Sledgehammer Games", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 33, "nome": "Spiders", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 85, "nome": "Sumo Digital", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 40, "nome": "Team Dakota", "ainda_existe": false, "descricao": "Estúdio da Microsoft criador de Project Spark, fechado em 2016.", "qtd_jogos": 1}, {"id_desenvolvedora": 59, "nome": "Team Ninja", "ainda_existe": true, "descricao": "Estúdio da Koei Tecmo de Ninja Gaiden e Dead or Alive.", "qtd_jogos": 2}, {"id_desenvolvedora": 84, "nome": "Terminal Reality", "ainda_existe": false, "descricao": "Estúdio americano de Kinect Star Wars, encerrado em 2013.", "qtd_jogos": 1}, {"id_desenvolvedora": 53, "nome": "The Coalition", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 98, "nome": "Toys for Bob", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 63, "nome": "Treyarch", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 41, "nome": "TT Games", "ainda_existe": true, "descricao": "Estúdio britânico dos jogos LEGO (Traveller's Tales).", "qtd_jogos": 6}, {"id_desenvolvedora": 52, "nome": "Turtle Rock Studios", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 42, "nome": "Ubisoft Montpellier", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 43, "nome": "Ubisoft Montreal", "ainda_existe": true, "descricao": "Maior estúdio da Ubisoft, de Assassin's Creed, Far Cry e Rainbow Six.", "qtd_jogos": 7}, {"id_desenvolvedora": 89, "nome": "Ubisoft Paris", "ainda_existe": true, "descricao": null, "qtd_jogos": 2}, {"id_desenvolvedora": 51, "nome": "Ubisoft Quebec", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 54, "nome": "Ubisoft Toronto", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 29, "nome": "Virtuos", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}, {"id_desenvolvedora": 65, "nome": "Zindagi Games", "ainda_existe": true, "descricao": null, "qtd_jogos": 1}], "consoles": [{"id_console": 2, "nome": "Mega Drive", "ano": 1988, "fabricante": "Sega", "altura_mm": 205, "largura_mm": 140, "espessura_mm": 22, "qtd_jogos": 0}, {"id_console": 1, "nome": "Super Nintendo", "ano": 1990, "fabricante": "Nintendo", "altura_mm": 178, "largura_mm": 127, "espessura_mm": 38, "qtd_jogos": 0}, {"id_console": 3, "nome": "PlayStation 2", "ano": 2000, "fabricante": "Sony", "altura_mm": 190, "largura_mm": 135, "espessura_mm": 14, "qtd_jogos": 0}, {"id_console": 4, "nome": "GameCube", "ano": 2001, "fabricante": "Nintendo", "altura_mm": 190, "largura_mm": 135, "espessura_mm": 14, "qtd_jogos": 0}, {"id_console": 12, "nome": "Nintendo DS", "ano": 2004, "fabricante": "Nintendo", "altura_mm": 125, "largura_mm": 135, "espessura_mm": 14, "qtd_jogos": 0}, {"id_console": 5, "nome": "Xbox 360", "ano": 2005, "fabricante": "Microsoft", "altura_mm": 187, "largura_mm": 133, "espessura_mm": 14, "qtd_jogos": 35}, {"id_console": 6, "nome": "PlayStation 3", "ano": 2006, "fabricante": "Sony", "altura_mm": 170, "largura_mm": 135, "espessura_mm": 14, "qtd_jogos": 16}, {"id_console": 7, "nome": "Wii", "ano": 2006, "fabricante": "Nintendo", "altura_mm": 190, "largura_mm": 135, "espessura_mm": 14, "qtd_jogos": 0}, {"id_console": 8, "nome": "PlayStation 4", "ano": 2013, "fabricante": "Sony", "altura_mm": 170, "largura_mm": 135, "espessura_mm": 12, "qtd_jogos": 0}, {"id_console": 11, "nome": "Xbox One", "ano": 2013, "fabricante": "Microsoft", "altura_mm": 171, "largura_mm": 135, "espessura_mm": 12, "qtd_jogos": 22}, {"id_console": 9, "nome": "Nintendo Switch", "ano": 2017, "fabricante": "Nintendo", "altura_mm": 170, "largura_mm": 105, "espessura_mm": 11, "qtd_jogos": 2}, {"id_console": 10, "nome": "PlayStation 5", "ano": 2020, "fabricante": "Sony", "altura_mm": 170, "largura_mm": 135, "espessura_mm": 12, "qtd_jogos": 0}], "extras": []};
+
+/* ---------------------------------------------------------------------
+   Perfis de console: visual da lombada desenhada e medida padrão da caixa
+   (altura, largura, espessura em mm). O banco tem a palavra final: se o
+   console tiver medidas cadastradas, elas valem mais que estas.
+   --------------------------------------------------------------------- */
+const PERFIS = {
+  'xbox 360':        { cls: 'p-x360', faixa: 'XBOX 360',    frac: .27, mm: [187, 133, 14] },
+  'xbox one':        { cls: 'p-xone', faixa: 'XBOX ONE',    frac: .27, mm: [171, 135, 12] },
+  'playstation 3':   { cls: 'p-ps3',  faixa: 'PS3',         frac: .12, mm: [170, 135, 14] },
+  'playstation 4':   { cls: 'p-ps4',  faixa: 'PS4',         frac: .14, mm: [170, 135, 12] },
+  'playstation 5':   { cls: 'p-ps5',  faixa: 'PS5',         frac: .14, mm: [170, 135, 12] },
+  'playstation 2':   { cls: 'p-ps2',  faixa: 'PS2',         frac: .13, mm: [190, 135, 14] },
+  'nintendo switch': { cls: 'p-ns',   faixa: 'SWITCH',      frac: .15, mm: [170, 105, 11], rodape: 'Nintendo' },
+  'nintendo ds':     { cls: 'p-nds',  faixa: 'NINTENDO DS', frac: .32, mm: [125, 135, 14] },
+  'nintendo 3ds':    { cls: 'p-nds',  faixa: 'NINTENDO 3DS', frac: .32, mm: [125, 137, 12] },
+  'gamecube':        { cls: 'p-gc',   faixa: 'GAMECUBE',    frac: .22, mm: [190, 135, 14] },
+  'wii':             { cls: 'p-wii',  faixa: 'Wii',         frac: .13, mm: [190, 135, 14] },
+  'super nintendo':  { cls: 'p-snes', faixa: 'SNES',        frac: .17, mm: [178, 127, 38] },
+  'mega drive':      { cls: 'p-md',   faixa: 'SEGA',        frac: .15, mm: [205, 140, 22] },
+};
+const APELIDOS = { 'ps2': 'playstation 2', 'ps3': 'playstation 3', 'ps4': 'playstation 4', 'ps5': 'playstation 5',
+  'switch': 'nintendo switch', 'ds': 'nintendo ds', 'nds': 'nintendo ds', '3ds': 'nintendo 3ds', 'x360': 'xbox 360',
+  'xone': 'xbox one', 'snes': 'super nintendo', 'genesis': 'mega drive', 'game cube': 'gamecube' };
+const PERFIL_FABRICANTE = { sony: 'p-sony', nintendo: 'p-nintendo', microsoft: 'p-microsoft', sega: 'p-sega' };
+const TIPO_CLASSE = { 'Plástica': '', 'Papelão': 't-papelao', 'Steelbook': 't-steelbook', 'Colecionador': 't-colecionador', 'Cartucho avulso': 't-cartucho' };
+
+/* ---------- Preferências (ficam neste navegador) ---------- */
+const PREF_PADRAO = { escalaTela: 1.6, escalaReal: 3.78, prateleiraMm: 800, alturaPrateleiraMm: 280 };
+let pref = { ...PREF_PADRAO };
+try { Object.assign(pref, JSON.parse(localStorage.getItem('estante.pref') || '{}')); } catch (e) {}
+function salvarPref() { try { localStorage.setItem('estante.pref', JSON.stringify(pref)); } catch (e) {} }
+
+let dados = { jogos: [], desenvolvedoras: [], consoles: [], extras: [] };
+let devPorId = new Map();
+let extrasPorJogo = new Map();
+let ordemVisivel = [];
+let atual = null;
+let conectado = false;
+let projetor = false;
+
+const $ = (id) => document.getElementById(id);
+
+/* =====================================================================
+   Utilidades
+   ===================================================================== */
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function normal(s) { return String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); }
+function matiz(texto) { let h = 0; for (const ch of String(texto)) h = (h * 31 + ch.codePointAt(0)) % 360; return h; }
+function siglaConsole(nome) {
+  const n = String(nome || '').trim();
+  if (n.length <= 10) return n.toUpperCase();
+  return n.split(/\s+/).map(p => /^\d+$/.test(p) ? p : p[0]).join('').toUpperCase().slice(0, 8);
+}
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 5000);
+}
+function fmtMm(v) { return (Math.round(v * 10) / 10).toString().replace('.', ','); }
+
+/* Lê a resposta do api.php mesmo se o PHP tiver impresso algum aviso antes do JSON */
+function textoParaJSON(t) {
+  try { return JSON.parse(t); } catch (e) {}
+  const i = t.indexOf('{'), k = t.lastIndexOf('}');
+  if (i >= 0 && k > i) { try { return JSON.parse(t.slice(i, k + 1)); } catch (e) {} }
+  throw new Error('O servidor respondeu algo inesperado: ' + t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180));
+}
+async function lerJSON(resp) { return textoParaJSON(await resp.text()); }
+
+/* Qualquer erro do JavaScript aparece na tela, em vez de a página "travar" calada */
+let ultimoErro = 0;
+function avisarErro(msg) {
+  console.error(msg);
+  if (Date.now() - ultimoErro < 2500) return;
+  ultimoErro = Date.now();
+  toast(`Algo deu errado na página: ${msg}. Se não responder mais, recarregue com F5.`);
+}
+window.addEventListener('error', (e) => avisarErro(e.message));
+window.addEventListener('unhandledrejection', (e) => avisarErro(e.reason?.message || String(e.reason)));
+
+/* Perfil do console de um jogo (ou de um console) */
+function perfilDe(nomeConsole, fabricante) {
+  let k = normal(nomeConsole);
+  k = APELIDOS[k] || k;
+  if (PERFIS[k]) return PERFIS[k];
+  return { cls: PERFIL_FABRICANTE[normal(fabricante)] || 'p-outro', faixa: siglaConsole(nomeConsole), frac: .16, mm: [190, 135, 14] };
+}
+
+/* Medidas reais da caixa de um jogo, em mm: { h, w, d } */
+function medidas(j) {
+  const p = perfilDe(j.console, j.fabricante);
+  let h = j.altura_console_mm || p.mm[0];
+  let w = j.largura_console_mm || p.mm[1];
+  let d = j.espessura_console_mm || p.mm[2];
+  switch (j.tipo_caixa) {
+    case 'Colecionador':    d *= 2.2; h *= 1.06; w *= 1.06; break;
+    case 'Steelbook':       d = Math.max(9, d * .8); break;
+    case 'Cartucho avulso': h *= .6; w *= .75; d = Math.max(d * 1.5, 16); break;
+    case 'Papelão':         if (p.cls !== 'p-snes') d *= 1.4; break;
+  }
+  if (j.altura_jogo_mm) h = j.altura_jogo_mm;
+  if (j.espessura_jogo_mm) d = j.espessura_jogo_mm;
+  return { h, w, d };
+}
+function textoLugar(j) {
+  if (j.prateleira === null || j.prateleira === undefined) return 'Sem lugar definido';
+  if (j.prateleira === 0) return `Pilha deitada, ${j.posicao}º de cima`;
+  return `Fileira ${j.prateleira}, ${j.posicao}º da esquerda`;
+}
+const temLugares = () => dados.jogos.some(j => j.prateleira !== null && j.prateleira !== undefined);
+function escalaAtual() { return projetor ? pref.escalaReal : pref.escalaTela; }
+
+/* =====================================================================
+   Modo "Ver o banco"
+   Etiquetas (.bd) mostram a tabela, coluna, view, procedure, trigger ou
+   índice por trás de cada coisa da tela. Só muda o visual da página.
+   ===================================================================== */
+const ROTULO_BD = { tabela: 'TABELA', col: 'COLUNA', view: 'VIEW', proc: 'PROCEDURE', func: 'FUNCTION',
+                    trigger: 'TRIGGER', indice: 'ÍNDICE', regra: 'REGRA' };
+function bd(tipo, nome, explica = '') {
+  return `<span class="bd bd-${tipo}" title="${esc(explica)}"><b>${ROTULO_BD[tipo]}</b>${esc(nome)}</span>`;
+}
+let modoBanco = false;
+
+function ligarModoBanco(ligar) {
+  modoBanco = ligar;
+  document.body.classList.toggle('modo-banco', ligar);
+  $('btnBanco').setAttribute('aria-pressed', String(ligar));
+  $('btnBanco').textContent = ligar ? 'Esconder o banco' : 'Ver o banco';
+  pref.modoBanco = ligar; salvarPref();
+  if (atual && $('detalhe').open) etiquetasFicha(atual);
+  if (dados) requestAnimationFrame(montar);     // mostra as etiquetas das fileiras
+}
+
+/* Etiquetas da ficha que dependem do jogo aberto */
+function etiquetasFicha(j) {
+  $('detalheIds').innerHTML =
+    bd('col', `id_jogo = ${j.id_jogo}`, 'Chave primária de jogo (AUTO_INCREMENT)') +
+    bd('col', `id_console = ${j.id_console}`, 'Chave estrangeira para console') +
+    (j.prateleira !== null && j.prateleira !== undefined ? bd('col', `prateleira = ${j.prateleira}, posicao = ${j.posicao}`, 'Lugar na estante real (colunas criadas com ALTER TABLE)') : '') +
+    bd('view', 'vw_biblioteca', 'Tudo desta ficha veio de uma linha da vw_biblioteca');
+}
+
+/* =====================================================================
+   Carregamento
+   ===================================================================== */
+async function carregar() {
+  const falha = (titulo, texto, detalhe) => {
+    console.warn('Usando dados de exemplo:', titulo, detalhe || '');
+    mostrarAviso(titulo, texto, detalhe);
+    usar(DADOS_EXEMPLO, false);
+  };
+  if (location.protocol === 'file:') {
+    return falha('A página foi aberta direto do arquivo',
+      'Assim o navegador não roda o <code>api.php</code>. Com o Apache ligado no XAMPP, abra pelo endereço ' +
+      '<code>http://localhost/biblioteca/biblioteca.html</code> (o nome da pasta dentro do htdocs).');
+  }
+  let resp, texto;
+  try { resp = await fetch('api.php', { cache: 'no-store' }); texto = await resp.text(); }
+  catch (e) { return falha('Não consegui falar com o servidor', 'Confira se o Apache está ligado no XAMPP.', e.message); }
+
+  if (resp.status === 404) {
+    return falha('O api.php não foi encontrado',
+      `O navegador procurou em <code>${esc(new URL('api.php', location.href).href)}</code>. Coloque o <code>api.php</code> na mesma pasta do <code>biblioteca.html</code>.`);
+  }
+  if (texto.trimStart().startsWith('<?php') || texto.includes('$pdo')) {
+    const porta = location.port;
+    return falha('O servidor entregou o código do api.php em vez de executá-lo',
+      'Isso acontece quando a página é aberta por um servidor que não roda PHP' +
+      (['5500', '5501', '3000', '8000'].includes(porta) ? ` (a porta ${porta} costuma ser o Live Server do VS Code)` : '') +
+      '. Abra pelo Apache do XAMPP: <code>http://localhost/biblioteca/biblioteca.html</code>, sem número de porta.');
+  }
+  let json;
+  try { json = textoParaJSON(texto); }
+  catch (e) {
+    return falha('O api.php respondeu algo que não é JSON',
+      'Abra <a href="api.php?diagnostico" target="_blank">api.php?diagnostico</a> para ver o que está acontecendo.',
+      texto.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300));
+  }
+  if (json.erro) {
+    return falha(json.erro, (json.dica ? esc(json.dica) + ' ' : '') +
+      'Mais detalhes em <a href="api.php?diagnostico" target="_blank">api.php?diagnostico</a>.', json.detalhe);
+  }
+  usar(json, true);
+}
+
+function mostrarAviso(titulo, html, detalhe) {
+  const el = $('aviso');
+  el.innerHTML = `<strong>Mostrando dados de exemplo. ${esc(String(titulo).replace(/\.$/, ''))}.</strong>${html}` +
+    (detalhe ? `<div class="detalhe">Mensagem técnica: ${esc(detalhe)}</div>` : '');
+  el.hidden = false;
+}
+
+function usar(d, doBanco) {
+  dados = d || { jogos: [], desenvolvedoras: [], consoles: [], extras: [] };
+  dados.extras = dados.extras || [];
+  dados.consoles = dados.consoles || [];
+  devPorId = new Map(dados.desenvolvedoras.map(x => [x.id_desenvolvedora, x]));
+  extrasPorJogo = new Map();
+  for (const e of dados.extras) {
+    if (!extrasPorJogo.has(e.id_jogo)) extrasPorJogo.set(e.id_jogo, []);
+    extrasPorJogo.get(e.id_jogo).push(e);
+  }
+  conectado = doBanco;
+  $('fonte').textContent = doBanco ? 'Dados do MySQL' : 'Dados de exemplo';
+  $('fonte').classList.toggle('mysql', doBanco);
+  if (doBanco) $('aviso').hidden = true;
+  $('btnAdicionar').disabled = !doBanco;
+  $('btnAdicionar').title = doBanco ? '' : 'Para cadastrar, abra a página pelo XAMPP com o MySQL conectado';
+
+  const nConsoles = new Set(dados.jogos.map(j => j.id_console)).size;
+  $('resumo').textContent = `${dados.jogos.length} ${dados.jogos.length === 1 ? 'jogo' : 'jogos'} em ${nConsoles} ${nConsoles === 1 ? 'console' : 'consoles'}.`;
+
+  const sel = $('filtroConsole'), antes = sel.value;
+  const consoles = [...new Map(dados.jogos.map(j => [j.id_console, j])).values()].sort((a, b) => a.ano_console - b.ano_console);
+  sel.innerHTML = '<option value="">Todos</option>' + consoles.map(c => `<option value="${c.id_console}">${esc(c.console)}</option>`).join('');
+  if ([...sel.options].some(o => o.value === antes)) sel.value = antes;
+  if (!usar.jaDefiniu) {
+    usar.jaDefiniu = true;
+    $('agrupar').value = pref.agrupar || (temLugares() ? 'real' : 'console');
+  }
+  montar();
+}
+
+async function recarregar() {
+  const resp = await fetch('api.php', { cache: 'no-store' });
+  const json = await lerJSON(resp);
+  if (json.erro) throw new Error(json.erro);
+  usar(json, true);
+}
+
+/* =====================================================================
+   Estante
+   ===================================================================== */
+function jogosFiltrados() {
+  const termo = normal($('busca').value);
+  const idConsole = $('filtroConsole').value;
+  return dados.jogos.filter(j => {
+    if (idConsole && String(j.id_console) !== idConsole) return false;
+    if (!termo) return true;
+    return [j.jogo, j.franquia, j.desenvolvedoras, j.console].some(v => normal(v).includes(termo));
+  });
+}
+
+function gruposReais(lista) {
+  const porLugar = (a, b) => a.posicao - b.posicao || a.jogo.localeCompare(b.jogo, 'pt');
+  const prats = [...new Set(lista.map(j => j.prateleira).filter(p => p !== null && p !== undefined))].sort((a, b) => a - b);
+  const gs = [];
+  let primeiraFileira = true;
+  for (const p of prats) {
+    const jogos = lista.filter(j => j.prateleira === p).sort(porLugar);
+    if (p === 0) { gs.push({ titulo: 'Pilha deitada', sub: `${jogos.length} ${jogos.length === 1 ? 'jogo' : 'jogos'}`, jogos, deitada: true, prat: 0 }); continue; }
+    gs.push({ titulo: p === 1 ? 'Fileira 1 (a de cima)' : `Fileira ${p}`, sub: `${jogos.length} ${jogos.length === 1 ? 'jogo' : 'jogos'}`, jogos, novaLinha: !primeiraFileira, prat: p });
+    primeiraFileira = false;
+  }
+  const sem = lista.filter(j => j.prateleira === null || j.prateleira === undefined)
+    .sort((a, b) => a.ano_console - b.ano_console || a.console.localeCompare(b.console, 'pt') || a.jogo.localeCompare(b.jogo, 'pt'));
+  if (sem.length) gs.push({ titulo: 'Sem lugar na estante', sub: `${sem.length} ${sem.length === 1 ? 'jogo' : 'jogos'}`, jogos: sem, novaLinha: gs.length > 0, prat: '' });
+  return gs;
+}
+
+function grupos(lista) {
+  const modo = (projetor && temLugares()) ? 'real' : $('agrupar').value;
+  if (modo === 'real') return gruposReais(lista);
+  const porFranquiaAno = (a, b) =>
+    (a.franquia || a.jogo).localeCompare(b.franquia || b.jogo, 'pt') || a.ano_jogo - b.ano_jogo || a.jogo.localeCompare(b.jogo, 'pt');
+  if (modo === 'nenhum') return [{ titulo: 'Coleção', sub: `${lista.length} jogos`, jogos: [...lista].sort((a, b) => a.jogo.localeCompare(b.jogo, 'pt')) }];
+
+  const chave = { console: j => j.console, fabricante: j => j.fabricante, franquia: j => j.franquia || 'Sem franquia' }[modo];
+  const mapa = new Map();
+  for (const j of lista) { const k = chave(j); if (!mapa.has(k)) mapa.set(k, []); mapa.get(k).push(j); }
+  let gs = [...mapa.entries()].map(([titulo, jogos]) => ({
+    titulo, sub: `${jogos.length} ${jogos.length === 1 ? 'jogo' : 'jogos'}`,
+    jogos: modo === 'franquia' ? jogos.sort((a, b) => a.ano_jogo - b.ano_jogo) : jogos.sort(porFranquiaAno),
+    ordem: Math.min(...jogos.map(j => j.ano_console)),
+  }));
+  if (modo === 'franquia') {
+    const avulsos = gs.filter(g => g.jogos.length === 1).flatMap(g => g.jogos).sort((a, b) => a.jogo.localeCompare(b.jogo, 'pt'));
+    gs = gs.filter(g => g.jogos.length > 1).sort((a, b) => b.jogos.length - a.jogos.length || a.titulo.localeCompare(b.titulo, 'pt'));
+    if (avulsos.length) gs.push({ titulo: 'Outras franquias', sub: `${avulsos.length} jogos`, jogos: avulsos });
+  } else {
+    gs.sort((a, b) => a.ordem - b.ordem || a.titulo.localeCompare(b.titulo, 'pt'));
+  }
+  return gs;
+}
+
+/* HTML de uma lombada. opcoes: { escala, i, foto (url opcional p/ prévia) } */
+function lombadaHTML(j, opcoes = {}) {
+  const s = opcoes.escala ?? escalaAtual();
+  const p = perfilDe(j.console, j.fabricante);
+  const m = medidas(j);
+  const w = Math.max(4, m.d * s), h = m.h * s;
+  const fh = Math.round(h * p.frac);
+  const srcFoto = opcoes.foto !== undefined ? opcoes.foto : j.imagem_lombada;
+  const foto = srcFoto ? `<img class="foto" src="${esc(srcFoto)}" alt="" loading="lazy" onload="fotoLombadaOk(this)" onerror="semFoto(this)">` : '';
+  const ano = j.ano_jogo ? String(j.ano_jogo) : '';
+  return `<button type="button" class="lombada ${p.cls} ${TIPO_CLASSE[j.tipo_caixa] || ''} ${foto ? 'com-foto' : ''}" data-id="${j.id_jogo}"
+      style="--w:${w.toFixed(2)}px; --h:${h.toFixed(2)}px; --fh:${fh}px; --i:${opcoes.i || 0}"
+      aria-label="${esc(j.jogo)}, ${esc(j.console)}, ${ano}">
+      <span class="id-bd" aria-hidden="true">${j.id_jogo}</span>
+      <span class="faixa">${esc(p.faixa)}</span>
+      <span class="titulo">${esc(j.jogo)}</span>
+      <span class="rodape">${esc(p.rodape || ano)}</span>
+      ${foto}
+    </button>`;
+}
+function fotoLombadaOk(img) {
+  // foto da lombada deitada (mais larga que alta): gira para ficar em pé
+  if (img.naturalWidth > img.naturalHeight) img.classList.add('deitada');
+}
+function semFoto(img) {
+  console.warn('Imagem não encontrada:', img.getAttribute('src'));
+  img.parentNode?.classList.remove('com-foto');
+  img.remove();
+}
+
+/* Diminui a fonte do título até caber na lombada */
+function ajustarTitulos(raiz = document) {
+  raiz.querySelectorAll('.lombada:not(.com-foto) .titulo').forEach(el => {
+    const lomb = el.closest('.lombada');
+    let tam = Math.min(15, parseFloat(getComputedStyle(lomb).getPropertyValue('--w')) * .52);
+    el.style.fontSize = tam + 'px';
+    while (tam > 5 && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)) {
+      tam -= 0.5; el.style.fontSize = tam + 'px';
+    }
+  });
+}
+
+/* Encaixa os grupos em prateleiras de acordo com a largura disponível */
+function montar() {
+  const movel = $('movel');
+  const lista = jogosFiltrados();
+  const gs = grupos(lista);
+  ordemVisivel = gs.flatMap(g => g.jogos);
+  const s = escalaAtual();
+
+  if (!lista.length && !gs.length) {
+    movel.innerHTML = dados.jogos.length
+      ? '<div class="nenhum"><strong>Nenhum jogo encontrado</strong>Tente outro termo ou escolha "Todos" no filtro de console.</div>'
+      : '<div class="nenhum"><strong>A estante está vazia</strong>Use "Adicionar jogo" para cadastrar o primeiro.</div>';
+    return;
+  }
+
+  const largura = projetor ? pref.prateleiraMm * s : movel.clientWidth - 64;
+  const GAP = projetor ? 0 : 1;
+  const APARADOR = projetor ? 0 : 31;
+  const MIN_SEG = projetor ? 0 : 110;
+  const linhas = [];
+  let linha = [], usado = 0;
+  const novaLinha = () => { if (linha.length) linhas.push(linha); linha = []; usado = 0; };
+  const larguraJogo = (j) => Math.max(4, medidas(j).d * s) + GAP;
+
+  for (const g of gs) {
+    if (g.novaLinha) novaLinha();
+    if (g.deitada) {                 // pilha: as caixas ficam deitadas, uma sobre a outra
+      const wp = Math.max(...g.jogos.map(j => medidas(j).h * s)) + GAP;
+      if (usado && usado + APARADOR + Math.max(MIN_SEG, wp) > largura) novaLinha();
+      usado += usado ? APARADOR : 0;
+      linha.push({ g, jogos: g.jogos, deitada: true, wp });
+      usado += Math.max(MIN_SEG, wp);
+      continue;
+    }
+    const total = Math.max(MIN_SEG, g.jogos.reduce((t, j) => t + larguraJogo(j), 0));
+    if (usado && usado + APARADOR + total > largura && total <= largura) novaLinha();
+    let seg = null, usadoSeg = 0;
+    for (const j of g.jogos) {
+      const w = larguraJogo(j);
+      const extra = seg ? 0 : (usado ? APARADOR : 0);
+      if (usado && usado + extra + w > largura) { novaLinha(); seg = null; }
+      if (!seg) {
+        seg = { g, jogos: [], continuacao: linhas.some(l => l.some(x => x.g === g)) };
+        usado += usado ? APARADOR : 0;
+        linha.push(seg); usadoSeg = 0;
+      }
+      seg.jogos.push(j);
+      usado += w; usadoSeg += w;
+    }
+    if (seg && usadoSeg < MIN_SEG) usado += MIN_SEG - usadoSeg;     // espaço da placa
+  }
+  novaLinha();
+
+  const alturaLinha = projetor ? pref.alturaPrateleiraMm * s : null;
+  let i = 0;
+  movel.innerHTML = linhas.map(l => `
+    <div class="prateleira" style="${projetor ? `height:${alturaLinha}px; width:${largura}px` : ''}">
+      ${l.map((sg, k) => `
+        ${k && !projetor ? '<div class="aparador" aria-hidden="true"></div>' : ''}
+        <div class="segmento" role="group" aria-label="${esc(sg.g.titulo)}"${sg.g.prat !== undefined ? ` data-prateleira="${sg.g.prat}"` : ''} style="${projetor ? '' : 'min-width:110px'}">
+          ${sg.deitada ? `<div class="pilha" style="width:${sg.wp}px">${sg.jogos.map(j => {
+                const m = medidas(j);
+                return `<div class="deitado" style="width:${(m.h * s).toFixed(2)}px; height:${Math.max(4, m.d * s).toFixed(2)}px">${lombadaHTML(j, { i: i++ })}</div>`;
+              }).join('')}</div>`
+                       : sg.jogos.map(j => lombadaHTML(j, { i: i++ })).join('')}
+          ${projetor ? '' : `<div class="placa" title="${esc(sg.g.titulo)}">${esc(sg.g.titulo)}${sg.continuacao ? ' (cont.)' : ''}<br><small>${esc(sg.g.sub)}</small>${sg.g.prat !== undefined ? `<br>${bd('col', 'prateleira = ' + sg.g.prat, 'jogo.prateleira: 0 = pilha deitada, 1 = fileira de cima, 2 = de baixo')}` : ''}</div>`}
+        </div>`).join('')}
+    </div>`).join('');
+  ajustarTitulos(movel);
+  const pode = podeArrastar();
+  document.body.classList.toggle('arrastavel', pode);
+  $('dicaArraste').hidden = !pode;
+}
+
+/* Dica ao passar o mouse */
+const dica = $('dica');
+document.addEventListener('pointerover', (ev) => {
+  const b = ev.target.closest('#movel .lombada');
+  if (!b || projetor || arraste?.ativo) { dica.classList.remove('visivel'); return; }
+  const j = dados.jogos.find(x => x.id_jogo === +b.dataset.id);
+  if (!j) return;
+  const r = b.getBoundingClientRect();
+  dica.innerHTML = `<b>${esc(j.jogo)}</b><span>${esc(j.console)}, ${j.ano_jogo}</span>` +
+    (modoBanco ? `<span style="font-family:Consolas,monospace;font-size:.75rem">id_jogo ${j.id_jogo}${j.prateleira !== null && j.prateleira !== undefined ? ` · prateleira ${j.prateleira} · posicao ${j.posicao}` : ''}</span>` : '');
+  dica.style.left = (r.left + r.width / 2) + 'px';
+  dica.style.top = (r.top - 4) + 'px';
+  dica.classList.add('visivel');
+});
+document.addEventListener('scroll', () => dica.classList.remove('visivel'), { passive: true });
+
+$('movel').addEventListener('click', (ev) => {
+  const b = ev.target.closest('.lombada');
+  if (!b || ignorarClique) return;
+  const id = +b.dataset.id;
+  if (!dados.jogos.some(x => x.id_jogo === id)) { montar(); return; }   // lombada antiga na tela
+  if (projetor) {                        // no projetor: 1º clique destaca, 2º abre a ficha
+    const ja = b.classList.contains('selecionada');
+    document.querySelectorAll('.lombada.selecionada').forEach(x => x.classList.remove('selecionada'));
+    if (ja) { abrir(id); return; }
+    b.classList.add('selecionada');
+    const j = dados.jogos.find(x => x.id_jogo === id);
+    $('rotuloProjetor').textContent = `${j.jogo} (${j.console})`;
+    $('rotuloProjetor').hidden = false;
+    return;
+  }
+  try { abrir(id); }
+  catch (e) { document.querySelectorAll('dialog[open]').forEach(d => d.close()); avisarErro(e.message); }
+});
+
+/* =====================================================================
+   Arrastar caixas para mudar o lugar (modo "Como na estante real")
+   Solta -> api.php?acao=mover -> sp_definir_posicao, que abre espaço no
+   lugar novo e fecha o antigo.
+   ===================================================================== */
+function podeArrastar() { return conectado && !projetor && $('agrupar').value === 'real' && temLugares(); }
+
+let arraste = null;          // { id, origem, x0, y0, ativo, fantasma, marcador, alvo }
+let ignorarClique = false;
+
+$('movel').addEventListener('pointerdown', (ev) => {
+  if (ev.button !== 0 || ev.pointerType === 'touch' || !podeArrastar()) return;
+  const b = ev.target.closest('.lombada');
+  if (!b || !b.closest('.segmento[data-prateleira]')) return;
+  arraste = { id: +b.dataset.id, origem: b, x0: ev.clientX, y0: ev.clientY, ativo: false };
+});
+
+document.addEventListener('pointermove', (ev) => {
+  if (!arraste) return;
+  if (!arraste.ativo) {
+    if (Math.hypot(ev.clientX - arraste.x0, ev.clientY - arraste.y0) < 6) return;   // ainda é um clique
+    iniciarArraste(ev);
+  }
+  ev.preventDefault();
+  const f = arraste.fantasma;
+  f.style.left = (ev.clientX - f.offsetWidth / 2) + 'px';
+  f.style.top = (ev.clientY - f.offsetHeight / 2) + 'px';
+  arraste.alvo = calcularAlvo(ev.clientX, ev.clientY);
+  desenharMarcador(arraste.alvo);
+  // rola a página quando chega perto da borda
+  if (ev.clientY < 50) window.scrollBy(0, -14);
+  else if (ev.clientY > innerHeight - 50) window.scrollBy(0, 14);
+});
+
+function iniciarArraste(ev) {
+  arraste.ativo = true;
+  dica.classList.remove('visivel');
+  const b = arraste.origem;
+  const r = b.getBoundingClientRect();
+  const deitada = !!b.closest('.deitado');
+  const f = b.cloneNode(true);
+  f.classList.add('fantasma'); if (deitada) f.classList.add('deitada');
+  f.style.width = getComputedStyle(b).width; f.style.height = getComputedStyle(b).height;
+  f.style.position = 'fixed'; f.style.left = r.left + 'px'; f.style.top = r.top + 'px';
+  document.body.appendChild(f);
+  b.classList.add('origem-arraste');
+  const m = document.createElement('div'); m.className = 'marcador'; m.hidden = true;
+  document.body.appendChild(m);
+  arraste.fantasma = f; arraste.marcador = m;
+  document.body.classList.add('arrastando-jogo');
+}
+
+/* Descobre em que fileira e entre quais caixas o mouse está */
+function calcularAlvo(x, y) {
+  arraste.fantasma.hidden = true;
+  const el = document.elementFromPoint(x, y);
+  arraste.fantasma.hidden = false;
+  if (!el) return null;
+  let seg = el.closest('#movel .segmento[data-prateleira]');
+  if (!seg) {                                   // espaço vazio da prateleira: pega o segmento mais perto
+    const prat = el.closest('#movel .prateleira');
+    if (!prat) return null;
+    let melhor = null, dist = Infinity;
+    prat.querySelectorAll('.segmento[data-prateleira]').forEach(sg => {
+      const r = sg.getBoundingClientRect();
+      const d = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
+      if (d < dist) { dist = d; melhor = sg; }
+    });
+    seg = melhor;
+  }
+  if (!seg) return null;
+  const pratAlvo = seg.dataset.prateleira;
+  const deitada = pratAlvo === '0';
+  // todas as caixas dessa fileira (pode estar quebrada em várias linhas), menos a arrastada
+  const todas = [...document.querySelectorAll(`#movel .segmento[data-prateleira="${pratAlvo}"] .lombada`)]
+    .filter(l => +l.dataset.id !== arraste.id);
+  const noSeg = todas.filter(l => seg.contains(l));
+  let indice, ref = null, antes = true;
+  const caixa = (l) => (l.closest('.deitado') || l).getBoundingClientRect();
+  for (const l of noSeg) {
+    const r = caixa(l);
+    const meio = deitada ? r.top + r.height / 2 : r.left + r.width / 2;
+    if ((deitada ? y : x) < meio) { ref = l; break; }
+  }
+  if (ref) indice = todas.indexOf(ref);
+  else if (noSeg.length) { ref = noSeg[noSeg.length - 1]; antes = false; indice = todas.indexOf(ref) + 1; }
+  else indice = todas.length;
+  return { prateleira: pratAlvo === '' ? null : +pratAlvo, posicao: indice + 1, ref, antes, deitada, seg };
+}
+
+function desenharMarcador(alvo) {
+  const m = arraste.marcador;
+  if (!alvo) { m.hidden = true; return; }
+  m.hidden = false;
+  let r;
+  if (alvo.ref) r = (alvo.ref.closest('.deitado') || alvo.ref).getBoundingClientRect();
+  else { const sr = alvo.seg.getBoundingClientRect(); r = { left: sr.left, right: sr.left, top: sr.bottom - 120, bottom: sr.bottom, width: 0, height: 120 }; }
+  if (alvo.deitada) {
+    const yy = alvo.antes ? r.top : r.bottom;
+    Object.assign(m.style, { left: r.left + 'px', top: (yy - 2) + 'px', width: Math.max(40, r.width) + 'px', height: '4px' });
+  } else {
+    const xx = alvo.antes ? r.left : r.right;
+    Object.assign(m.style, { left: (xx - 2) + 'px', top: r.top + 'px', width: '4px', height: Math.max(40, r.height) + 'px' });
+  }
+}
+
+document.addEventListener('pointerup', async () => {
+  if (!arraste) return;
+  const a = arraste; arraste = null;
+  if (!a.ativo) return;                         // foi só um clique: deixa abrir a ficha
+  ignorarClique = true; setTimeout(() => { ignorarClique = false; }, 0);
+  a.fantasma.remove(); a.marcador.remove();
+  document.body.classList.remove('arrastando-jogo');
+  a.origem.classList.remove('origem-arraste');
+  const alvo = a.alvo;
+  if (!alvo) return;
+  const j = dados.jogos.find(x => x.id_jogo === a.id);
+  if (!j || (j.prateleira === alvo.prateleira && j.posicao === alvo.posicao)) return;    // mesmo lugar
+
+  const fd = new FormData();
+  fd.append('id_jogo', a.id);
+  fd.append('prateleira', alvo.prateleira === null ? '' : alvo.prateleira);
+  fd.append('posicao', alvo.posicao);
+  try {
+    const r = await lerJSON(await fetch('api.php?acao=mover', { method: 'POST', body: fd }));
+    if (!r.ok) throw new Error(r.erro || 'Não foi possível mover.');
+    await recarregar();
+    const nova = document.querySelector(`#movel .lombada[data-id="${a.id}"]`);
+    if (nova) { nova.classList.add('recem'); setTimeout(() => nova.classList.remove('recem'), 3200); }
+    toast(`${j.jogo}: ${textoLugar(dados.jogos.find(x => x.id_jogo === a.id) || j)}.`);
+  } catch (e) { toast(e.message); montar(); }
+});
+document.addEventListener('keydown', (ev) => {       // Esc cancela o arraste
+  if (ev.key !== 'Escape' || !arraste?.ativo) return;
+  arraste.fantasma.remove(); arraste.marcador.remove();
+  arraste.origem.classList.remove('origem-arraste');
+  document.body.classList.remove('arrastando-jogo');
+  arraste = null; ignorarClique = true; setTimeout(() => { ignorarClique = false; }, 0);
+});
+document.addEventListener('dragstart', (ev) => { if (ev.target.closest?.('#movel')) ev.preventDefault(); });
+
+/* =====================================================================
+   Modo projetor (tamanho real)
+   ===================================================================== */
+function entrarProjetor() {
+  projetor = true;
+  document.body.classList.add('projetor');
+  $('sairProjetor').hidden = false;
+  document.documentElement.requestFullscreen?.().catch(() => {});
+  montar();
+}
+function sairProjetor() {
+  projetor = false;
+  document.body.classList.remove('projetor');
+  $('sairProjetor').hidden = true;
+  $('rotuloProjetor').hidden = true;
+  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  montar();
+}
+$('btnProjetor').addEventListener('click', entrarProjetor);
+$('btnBanco').addEventListener('click', () => ligarModoBanco(!modoBanco));
+$('sairProjetor').addEventListener('click', sairProjetor);
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && projetor && !document.querySelector('dialog[open]')) sairProjetor();
+});
+
+/* =====================================================================
+   Caixa 3D (frente, lombada, verso)
+   ===================================================================== */
+const ANGULOS = { frente: 22, lombada: 90, verso: 180 };
+let anguloY = 22;
+
+function montarCaixa3d(j) {
+  const m = medidas(j);
+  const cena = $('cena');
+  const limite = Math.min(cena.clientHeight - 40, 320);
+  const s = Math.min(limite / m.h, 250 / m.w);
+  const W = m.w * s, H = m.h * s, D = Math.max(6, m.d * s);
+  const p = perfilDe(j.console, j.fabricante);
+  const caixa = $('caixa3d');
+  caixa.style.setProperty('--w', W + 'px');
+  caixa.style.setProperty('--h', H + 'px');
+  caixa.style.setProperty('--d', D + 'px');
+
+  const capaGerada = `<div class="capa-gerada ${p.cls}" style="--matiz:${matiz(j.franquia || j.jogo)}">
+      <div class="faixa-capa">${esc(p.faixa)}</div>
+      <div class="titulo-capa">${esc(j.jogo)}</div></div>`;
+  const frente = j.imagem_capa ? `<img src="${esc(j.imagem_capa)}" alt="" onerror="this.outerHTML=this.dataset.alt" data-alt="${esc(capaGerada)}">` : capaGerada;
+  const versoGerado = `<div class="verso-gerado">Sem foto do verso.<br>Adicione em Editar.</div>`;
+  const verso = j.imagem_contracapa ? `<img src="${esc(j.imagem_contracapa)}" alt="" onerror="this.outerHTML=this.dataset.alt" data-alt="${esc(versoGerado)}">` : versoGerado;
+  const lomb = lombadaHTML(j, { escala: D / m.d });
+
+  caixa.innerHTML = `
+    <div class="face f-frente">${frente}</div>
+    <div class="face f-verso">${verso}</div>
+    <div class="face f-lombada">${lomb}</div>
+    <div class="face f-borda"></div>
+    <div class="face f-topo"></div>
+    <div class="face f-base"></div>`;
+  const lb = caixa.querySelector('.f-lombada .lombada');
+  lb.style.setProperty('--w', D + 'px'); lb.style.setProperty('--h', H + 'px');
+  ajustarTitulos(caixa);
+  girarPara('frente');
+  $('legendaCaixa').textContent = `${fmtMm(m.h)} × ${fmtMm(m.w)} × ${fmtMm(m.d)} mm` +
+    (j.tipo_caixa !== 'Plástica' ? ` · ${j.tipo_caixa.toLowerCase()}` : '');
+}
+function girarPara(vista) {
+  anguloY = ANGULOS[vista];
+  $('caixa3d').style.setProperty('--ry', anguloY + 'deg');
+  document.querySelectorAll('.vistas button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vista === vista)));
+}
+document.querySelector('.vistas').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button[data-vista]');
+  if (b) girarPara(b.dataset.vista);
+});
+(() => {      // arrastar para girar
+  const cena = $('cena'), caixa = $('caixa3d');
+  let x0 = null, a0 = 0;
+  cena.addEventListener('pointerdown', (ev) => { x0 = ev.clientX; a0 = anguloY; caixa.classList.add('arrastando'); cena.setPointerCapture(ev.pointerId); });
+  cena.addEventListener('pointermove', (ev) => {
+    if (x0 === null) return;
+    anguloY = a0 + (ev.clientX - x0) * .6;
+    caixa.style.setProperty('--ry', anguloY + 'deg');
+    document.querySelectorAll('.vistas button').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  });
+  const soltar = () => { x0 = null; caixa.classList.remove('arrastando'); };
+  cena.addEventListener('pointerup', soltar);
+  cena.addEventListener('pointercancel', soltar);
+})();
+
+/* =====================================================================
+   Detalhe do jogo
+   ===================================================================== */
+function abrir(id, aba = 'info') {
+  const j = dados.jogos.find(x => x.id_jogo === id);
+  if (!j) return;
+  atual = j;
+  dica.classList.remove('visivel');
+  fecharConfirmacao($('rodapeFicha'));
+
+  $('detalheTitulo').textContent = j.jogo;
+  const mostraSerie = j.franquia && !normal(j.jogo).includes(normal(j.franquia));
+  $('detalheSub').textContent = `${j.console}, ${j.ano_jogo}` + (mostraSerie ? ` — série ${j.franquia}` : '');
+  $('detalheDesc').textContent = j.descricao || 'Sem descrição cadastrada.';
+  const anosDepois = j.ano_jogo - j.ano_console;
+  const m = medidas(j);
+  $('detalheDados').innerHTML = `
+    <div><dt>Console ${bd('tabela', 'console', 'Vem da tabela console pela FK jogo.id_console (1:N)')}</dt><dd>${esc(j.console)}<small>${esc(j.fabricante)}, lançado em ${j.ano_console}</small></dd></div>
+    <div><dt>Lançamento do jogo ${bd('col', 'jogo.ano', 'CHECK 1970–2100; o trigger compara com console.ano')}</dt><dd>${j.ano_jogo}<small>${anosDepois <= 0 ? 'no mesmo ano do console' : `${anosDepois} ${anosDepois === 1 ? 'ano' : 'anos'} depois do console`}</small></dd></div>
+    <div><dt>Franquia ${bd('col', 'jogo.franquia', 'Pode ser NULL; tem o índice idx_jogo_franquia')}</dt><dd>${esc(j.franquia || '—')}</dd></div>
+    <div><dt>Caixa ${bd('col', 'tipo_caixa', 'jogo.tipo_caixa (ENUM). Medidas: as do console, ou jogo.altura_mm/espessura_mm se a caixa for diferente')}</dt><dd>${esc(j.tipo_caixa)}<small>${fmtMm(m.h)} × ${fmtMm(m.w)} × ${fmtMm(m.d)} mm${j.espessura_jogo_mm || j.altura_jogo_mm ? ' (medida própria)' : ''}</small></dd></div>
+    <div><dt>Lugar na estante ${bd('col', 'prateleira, posicao', 'Adicionadas com ALTER TABLE; índice idx_jogo_lugar')}</dt><dd>${esc(textoLugar(j))}</dd></div>
+    <div><dt>Retrocompatível ${bd('col', 'BOOLEAN', 'jogo.retrocompativel')}</dt><dd><span class="selo ${j.retrocompativel ? 'sim' : 'nao'}">${j.retrocompativel ? 'Sim' : 'Não'}</span>
+      <small>${j.retrocompativel ? 'roda oficialmente num console mais novo' : 'só no console original'}</small></dd></div>`;
+
+  const devs = (j.ids_desenvolvedoras || []).map(i => devPorId.get(i)).filter(Boolean);
+  $('detalheDevs').innerHTML = devs.length ? devs.map(d => `
+    <li><div class="nome-dev">${esc(d.nome)} <span class="selo ${d.ainda_existe ? 'sim' : 'nao'}">${d.ainda_existe ? 'Em atividade' : 'Encerrada'}</span> ${bd('col', 'id ' + d.id_desenvolvedora + ' · ainda_existe = ' + (d.ainda_existe ? 'TRUE' : 'FALSE'), 'Encerrar um estúdio é UPDATE ainda_existe = FALSE (sp_encerrar_desenvolvedora): o trigger não deixa apagar quem tem jogos')}</div>
+      ${d.descricao || d.qtd_jogos > 1 ? `<p>${esc(d.descricao || '')} ${d.qtd_jogos > 1 ? `Tem ${d.qtd_jogos} jogos na sua estante.` : ''}</p>` : ''}</li>`).join('')
+    : '<li>Nenhuma desenvolvedora vinculada.</li>';
+
+  const mesmos = j.franquia ? dados.jogos.filter(x => x.franquia === j.franquia && x.id_jogo !== j.id_jogo).sort((a, b) => a.ano_jogo - b.ano_jogo) : [];
+  $('blocoFranquia').hidden = !mesmos.length;
+  $('detalheFranquia').innerHTML = mesmos.map(x => `<button class="chip" type="button" data-id="${x.id_jogo}">${esc(x.jogo)} <span style="opacity:.6">(${esc(x.console)})</span></button>`).join('');
+
+  etiquetasFicha(j);
+  desenharExtras();
+  $('formExtras').hidden = !conectado;
+  $('btnEditar').disabled = !conectado;
+  $('btnRemoverDetalhe').hidden = !conectado;
+
+  const pos = ordemVisivel.findIndex(x => x.id_jogo === j.id_jogo);
+  $('anterior').disabled = pos <= 0;
+  $('proximo').disabled = pos < 0 || pos >= ordemVisivel.length - 1;
+
+  const dlg = $('detalhe');
+  if (!dlg.open) dlg.showModal();
+  mostrarAba(aba);
+  requestAnimationFrame(() => montarCaixa3d(j));
+}
+
+function mostrarAba(qual) {
+  const info = qual === 'info';
+  $('abaInfo').setAttribute('aria-selected', String(info));
+  $('abaExtras').setAttribute('aria-selected', String(!info));
+  $('painelInfo').hidden = !info;
+  $('painelExtras').hidden = info;
+}
+$('abaInfo').addEventListener('click', () => mostrarAba('info'));
+$('abaExtras').addEventListener('click', () => mostrarAba('extras'));
+
+function passo(delta) {
+  const pos = ordemVisivel.findIndex(x => x.id_jogo === atual?.id_jogo);
+  const prox = ordemVisivel[pos + delta];
+  if (prox) abrir(prox.id_jogo);
+}
+$('detalheFranquia').addEventListener('click', (ev) => { const c = ev.target.closest('.chip'); if (c) abrir(+c.dataset.id); });
+$('fecharDetalhe').addEventListener('click', () => $('detalhe').close());
+$('anterior').addEventListener('click', () => passo(-1));
+$('proximo').addEventListener('click', () => passo(1));
+$('detalhe').addEventListener('click', (ev) => { if (ev.target === ev.currentTarget) ev.currentTarget.close(); });
+$('detalhe').addEventListener('keydown', (ev) => {
+  if (ev.target.matches('input, textarea, select')) return;
+  if (ev.key === 'ArrowLeft') passo(-1);
+  if (ev.key === 'ArrowRight') passo(1);
+});
+$('btnEditar').addEventListener('click', () => { const j = atual; $('detalhe').close(); abrirFormulario(j); });
+$('btnRemoverDetalhe').addEventListener('click', () => pedirConfirmacao($('rodapeFicha'), atual));
+
+/* Confirmação de remoção (no próprio rodapé, sem caixa de alerta do navegador) */
+function pedirConfirmacao(rodape, j) {
+  if (!rodape.dataset.original) rodape.dataset.original = rodape.innerHTML;
+  rodape.innerHTML = `<div class="confirmar" role="alertdialog" aria-label="Confirmar remoção">
+      <span>Remover <b>${esc(j.jogo)}</b> da estante? Isso apaga o jogo, os vínculos, as fotos e os extras.</span>
+      <button type="button" class="btn-sec" data-acao="cancelar">Cancelar</button>
+      <button type="button" class="btn-perigo cheio" data-acao="remover">Remover</button></div>`;
+  rodape.querySelector('[data-acao="cancelar"]').focus();
+  rodape.querySelector('[data-acao="cancelar"]').onclick = () => fecharConfirmacao(rodape, true);
+  rodape.querySelector('[data-acao="remover"]').onclick = async (ev) => {
+    ev.target.disabled = true; ev.target.textContent = 'Removendo…';
+    const fd = new FormData(); fd.append('id_jogo', j.id_jogo);
+    try {
+      const r = await lerJSON(await fetch('api.php?acao=remover', { method: 'POST', body: fd }));
+      if (!r.ok) throw new Error(r.erro || 'Não foi possível remover.');
+      document.querySelectorAll('dialog[open]').forEach(d => d.close());
+      fecharConfirmacao(rodape);
+      // tira da tela na hora, mesmo que a recarga do banco demore ou falhe
+      dados.jogos = dados.jogos.filter(x => x.id_jogo !== j.id_jogo);
+      atual = null;
+      montar();
+      try { await recarregar(); } catch (e) { console.warn('Recarga depois de remover falhou:', e); }
+      toast(`${j.jogo} saiu da estante.`);
+    } catch (e) {
+      fecharConfirmacao(rodape, true);
+      toast(e.message);
+    }
+  };
+}
+function fecharConfirmacao(rodape, religar) {
+  if (!rodape.dataset.original) return;
+  rodape.innerHTML = rodape.dataset.original;
+  delete rodape.dataset.original;
+  if (rodape.id === 'rodapeFicha') religarRodapeFicha();
+  if (rodape.id === 'acoesForm') religarAcoesForm();
+}
+function religarRodapeFicha() {
+  $('anterior').onclick = () => passo(-1);
+  $('proximo').onclick = () => passo(1);
+  $('btnEditar').onclick = () => { const j = atual; $('detalhe').close(); abrirFormulario(j); };
+  $('btnRemoverDetalhe').onclick = () => pedirConfirmacao($('rodapeFicha'), atual);
+  if (atual) {
+    const pos = ordemVisivel.findIndex(x => x.id_jogo === atual.id_jogo);
+    $('anterior').disabled = pos <= 0; $('proximo').disabled = pos < 0 || pos >= ordemVisivel.length - 1;
+    $('btnEditar').disabled = !conectado; $('btnRemoverDetalhe').hidden = !conectado;
+  }
+}
+
+/* ---------- Extras ---------- */
+let lbLista = [], lbPos = 0;
+function desenharExtras() {
+  const lista = extrasPorJogo.get(atual.id_jogo) || [];
+  $('abaExtras').textContent = lista.length ? `Extras (${lista.length})` : 'Extras';
+  $('gradeExtras').innerHTML = lista.length
+    ? lista.map((e, i) => `<button type="button" class="extra" data-i="${i}" aria-label="${esc(e.tipo)}${e.legenda ? ': ' + esc(e.legenda) : ''}">
+        <img src="${esc(e.imagem)}" alt="" loading="lazy"><span class="tipo-extra">${esc(e.tipo)}</span></button>`).join('')
+    : `<div class="vazio-extras" style="grid-column:1/-1">Nenhuma imagem extra ainda. ${conectado ? 'Envie fotos do manual, do disco, de mapas ou de outros itens que vieram com o jogo.' : ''}</div>`;
+  lbLista = lista;
+}
+$('gradeExtras').addEventListener('click', (ev) => {
+  const b = ev.target.closest('.extra');
+  if (b) abrirLightbox(+b.dataset.i);
+});
+function abrirLightbox(i) {
+  lbPos = i;
+  const e = lbLista[i];
+  $('lbImg').src = e.imagem;
+  $('lbLegenda').textContent = `${e.tipo}${e.legenda ? ' — ' + e.legenda : ''}  (${i + 1} de ${lbLista.length})`;
+  $('lbAnterior').disabled = i <= 0;
+  $('lbProximo').disabled = i >= lbLista.length - 1;
+  $('lbRemover').hidden = !conectado;
+  $('lbRemover').textContent = 'Apagar esta imagem';
+  $('lbRemover').dataset.confirmar = '';
+  if (!$('lightbox').open) $('lightbox').showModal();
+}
+$('lbFechar').addEventListener('click', () => $('lightbox').close());
+$('lbAnterior').addEventListener('click', () => abrirLightbox(lbPos - 1));
+$('lbProximo').addEventListener('click', () => abrirLightbox(lbPos + 1));
+$('lightbox').addEventListener('keydown', (ev) => {
+  if (ev.key === 'ArrowLeft' && lbPos > 0) abrirLightbox(lbPos - 1);
+  if (ev.key === 'ArrowRight' && lbPos < lbLista.length - 1) abrirLightbox(lbPos + 1);
+});
+$('lbRemover').addEventListener('click', async () => {
+  const b = $('lbRemover');
+  if (!b.dataset.confirmar) { b.dataset.confirmar = '1'; b.textContent = 'Clique de novo para apagar'; return; }
+  const fd = new FormData(); fd.append('id_extra', lbLista[lbPos].id_extra);
+  b.disabled = true;
+  try {
+    const r = await lerJSON(await fetch('api.php?acao=extra_remover', { method: 'POST', body: fd }));
+    if (!r.ok) throw new Error(r.erro);
+    $('lightbox').close();
+    const id = atual.id_jogo;
+    await recarregar();
+    abrir(id, 'extras');
+    toast('Imagem apagada.');
+  } catch (e) { toast(e.message || 'Não foi possível apagar.'); }
+  finally { b.disabled = false; }
+});
+$('formExtras').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  if (!$('exArquivos').files.length) { $('exArquivos').focus(); toast('Escolha uma ou mais imagens.'); return; }
+  const fd = new FormData($('formExtras'));
+  fd.append('id_jogo', atual.id_jogo);
+  const b = $('exEnviar'); b.disabled = true; b.textContent = 'Enviando…';
+  try {
+    const r = await lerJSON(await fetch('api.php?acao=extras_adicionar', { method: 'POST', body: fd }));
+    if (!r.ok) throw new Error(r.erro);
+    $('formExtras').reset();
+    const id = atual.id_jogo;
+    await recarregar();
+    abrir(id, 'extras');
+    toast(`${r.enviadas} ${r.enviadas === 1 ? 'imagem enviada' : 'imagens enviadas'}.` + (r.avisos?.length ? ' ' + r.avisos.join(' ') : ''));
+  } catch (e) { toast(e.message || 'Não foi possível enviar.'); }
+  finally { b.disabled = false; b.textContent = 'Enviar imagens'; }
+});
+
+/* =====================================================================
+   Formulário: adicionar e editar
+   ===================================================================== */
+let novasDevs = [];
+let editando = null;
+let encarte = null;          // { img, cortes: [a, b], url }
+let modoImagens = 'encarte';
+const urlsTemp = [];
+
+function abrirFormulario(j = null) {
+  editando = j;
+  $('bdCadastrar').hidden = !!j;        // modo banco: mostra a procedure que vai rodar
+  $('bdAtualizar').hidden = !j;
+  const f = $('formJogo');
+  f.reset();
+  novasDevs = [];
+  limparEncarte();
+  $('formErro').hidden = true;
+  f.querySelectorAll('.invalido').forEach(x => x.classList.remove('invalido'));
+  fecharConfirmacao($('acoesForm'));
+
+  $('formTitulo').textContent = j ? 'Editar jogo' : 'Adicionar jogo';
+  $('formSalvar').textContent = j ? 'Salvar alterações' : 'Salvar jogo';
+  $('formRemover').hidden = !j;
+  $('fId').value = j ? j.id_jogo : '';
+
+  const consoles = [...dados.consoles].sort((a, b) => (a.ano || 0) - (b.ano || 0) || a.nome.localeCompare(b.nome, 'pt'));
+  $('fConsole').innerHTML = '<option value="">Escolha…</option>' +
+    consoles.map(c => `<option value="${c.id_console}">${esc(c.nome)}${c.ano ? ` (${c.ano})` : ''}</option>`).join('') +
+    '<option value="novo">+ Novo console…</option>';
+  $('blocoNovoConsole').hidden = true;
+  $('listaFranquias').innerHTML = [...new Set(dados.jogos.map(x => x.franquia).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt')).map(x => `<option value="${esc(x)}">`).join('');
+  $('listaFabricantes').innerHTML = [...new Set(dados.consoles.map(c => c.fabricante))].sort().map(x => `<option value="${esc(x)}">`).join('');
+
+  if (j) {
+    $('fNome').value = j.jogo; $('fAno').value = j.ano_jogo; $('fConsole').value = j.id_console;
+    $('fFranquia').value = j.franquia || ''; $('fTipo').value = j.tipo_caixa; $('fRetro').checked = !!j.retrocompativel;
+    $('fDesc').value = j.descricao || '';
+    $('fAltura').value = j.altura_jogo_mm || ''; $('fEspessura').value = j.espessura_jogo_mm || '';
+    $('fPrateleira').value = j.prateleira ?? ''; $('fPosicao').value = j.posicao ?? '';
+  } else if ($('filtroConsole').value) {
+    $('fConsole').value = $('filtroConsole').value;
+  }
+  desenharDevs(j ? new Set((j.ids_desenvolvedoras || []).map(String)) : null);
+
+  // imagens atuais (edição)
+  document.querySelectorAll('.slot-img').forEach(slot => {
+    const atualImg = j ? j[slot.dataset.campo] : null;
+    slot.querySelector('.miniatura').innerHTML = atualImg ? `<img src="${esc(atualImg)}" alt="">` : 'sem imagem';
+    slot.querySelector('.rem').hidden = !atualImg;
+  });
+  definirModoImagens(j && (j.imagem_capa || j.imagem_lombada || j.imagem_contracapa) ? 'separadas' : 'encarte');
+
+  atualizarAjudaMedidas();
+  atualizarPrevia();
+  $('formDialog').showModal();
+  $('fNome').focus();
+}
+
+function desenharDevs(marcadosIniciais) {
+  const marcados = marcadosIniciais || new Set([...document.querySelectorAll('#listaDevs input:checked')].map(i => i.value));
+  const termo = normal($('fFiltroDev').value);
+  const itens = [
+    ...novasDevs.map((d, i) => ({ valor: 'nova:' + i, nome: d.nome, nova: true })),
+    ...[...dados.desenvolvedoras].sort((a, b) => a.nome.localeCompare(b.nome, 'pt')).map(d => ({ valor: String(d.id_desenvolvedora), nome: d.nome })),
+  ];
+  $('listaDevs').innerHTML = itens.map(it => {
+    const marcado = marcados.has(it.valor) || it.nova;
+    const oculto = termo && !normal(it.nome).includes(termo) && !marcado;
+    return `<label${oculto ? ' hidden' : ''}><input type="checkbox" value="${esc(it.valor)}"${marcado ? ' checked' : ''}> ${esc(it.nome)}${it.nova ? ' <span class="tag">nova</span>' : ''}</label>`;
+  }).join('');
+}
+function incluirNovaDev() {
+  const campo = $('fNovaDev'); const nome = campo.value.trim();
+  if (!nome) { campo.focus(); return; }
+  const existente = dados.desenvolvedoras.find(d => normal(d.nome) === normal(nome));
+  if (existente) {
+    desenharDevs();
+    const cb = document.querySelector(`#listaDevs input[value="${existente.id_desenvolvedora}"]`);
+    if (cb) { cb.checked = true; cb.closest('label').hidden = false; }
+  } else if (!novasDevs.some(d => normal(d.nome) === normal(nome))) {
+    novasDevs.push({ nome, ainda_existe: $('fNovaDevExiste').checked });
+    desenharDevs();
+  }
+  campo.value = '';
+}
+
+/* Jogo "virtual" com o que está no formulário, para prévia e cortes */
+function jogoDoFormulario() {
+  const v = $('fConsole').value;
+  let c = { console: 'Console', fabricante: '', ano_console: 0 };
+  if (v === 'novo') {
+    c = { console: $('fConsoleNome').value.trim() || 'Novo console', fabricante: $('fConsoleFab').value.trim(),
+          altura_console_mm: +$('fConsoleAlt').value || null, largura_console_mm: +$('fConsoleLarg').value || null,
+          espessura_console_mm: +$('fConsoleEsp').value || null };
+  } else {
+    const k = dados.consoles.find(x => String(x.id_console) === v);
+    if (k) c = { console: k.nome, fabricante: k.fabricante, ano_console: k.ano,
+                 altura_console_mm: k.altura_mm, largura_console_mm: k.largura_mm, espessura_console_mm: k.espessura_mm };
+  }
+  return {
+    id_jogo: 0, jogo: $('fNome').value.trim() || 'Nome do jogo', franquia: $('fFranquia').value.trim() || null,
+    ano_jogo: +$('fAno').value || new Date().getFullYear(), tipo_caixa: $('fTipo').value,
+    altura_jogo_mm: +$('fAltura').value || null, espessura_jogo_mm: +$('fEspessura').value || null,
+    ...c,
+  };
+}
+
+function atualizarAjudaMedidas() {
+  const j = jogoDoFormulario();
+  const m = medidas({ ...j, altura_jogo_mm: null, espessura_jogo_mm: null });
+  $('fAltura').placeholder = fmtMm(m.h); $('fEspessura').placeholder = fmtMm(m.d);
+  $('ajudaMedidas').textContent = `Vazio = padrão do console para este tipo de caixa (${fmtMm(m.h)} × ${fmtMm(m.d)} mm).`;
+}
+
+/* Prévia: lombada e frente na mesma escala (ou fotos que você acabou de escolher) */
+function atualizarPrevia() {
+  const j = jogoDoFormulario();
+  const m = medidas(j);
+  const caixa = $('previa');
+  const altDisp = caixa.clientHeight - 20 || 270;
+  const s = Math.min(altDisp / m.h, 3.2);
+
+  let fotoLombada, fotoCapa;
+  if (modoImagens === 'encarte' && encarte) { fotoLombada = encarte.previas?.lombada; fotoCapa = encarte.previas?.frente; }
+  else {
+    const arqL = document.querySelector('input[name="imagem_lombada"]').files[0];
+    const arqC = document.querySelector('input[name="imagem_capa"]').files[0];
+    const remL = document.querySelector('input[name="remover_imagem_lombada"]').checked;
+    const remC = document.querySelector('input[name="remover_imagem_capa"]').checked;
+    fotoLombada = arqL ? urlTemp(arqL) : (editando && !remL ? editando.imagem_lombada : null);
+    fotoCapa = arqC ? urlTemp(arqC) : (editando && !remC ? editando.imagem_capa : null);
+  }
+  caixa.innerHTML = lombadaHTML(j, { escala: s, foto: fotoLombada || null }) +
+    (fotoCapa ? `<div class="mini-capa" style="height:${m.h * s}px; width:${m.w * s}px"><img src="${esc(fotoCapa)}" alt="" style="width:100%;height:100%;object-fit:fill"></div>` : '');
+  ajustarTitulos(caixa);
+  $('previaLegenda').textContent = `${fmtMm(m.h)} × ${fmtMm(m.w)} × ${fmtMm(m.d)} mm`;
+}
+function urlTemp(arq) {
+  if (!arq._url) { arq._url = URL.createObjectURL(arq); urlsTemp.push(arq._url); }
+  return arq._url;
+}
+
+/* ---------- Imagens: modo encarte inteiro ---------- */
+function definirModoImagens(modo) {
+  modoImagens = modo;
+  $('modoEncarte').setAttribute('aria-pressed', String(modo === 'encarte'));
+  $('modoSeparadas').setAttribute('aria-pressed', String(modo === 'separadas'));
+  $('blocoEncarte').hidden = modo !== 'encarte';
+  $('blocoSeparadas').hidden = modo !== 'separadas';
+  atualizarPrevia();
+}
+$('modoEncarte').addEventListener('click', () => definirModoImagens('encarte'));
+$('modoSeparadas').addEventListener('click', () => definirModoImagens('separadas'));
+
+function cortesPadrao() {
+  // encarte = verso (largura) + lombada (espessura) + frente (largura)
+  const m = medidas(jogoDoFormulario());
+  const total = 2 * m.w + m.d;
+  return [m.w / total, (m.w + m.d) / total];
+}
+function limparEncarte() {
+  encarte = null;
+  $('editorEncarte').hidden = true;
+  $('encarteImg').removeAttribute('src');
+  while (urlsTemp.length) URL.revokeObjectURL(urlsTemp.pop());
+}
+$('fEncarte').addEventListener('change', () => {
+  const arq = $('fEncarte').files[0];
+  if (!arq) { limparEncarte(); atualizarPrevia(); return; }
+  const url = URL.createObjectURL(arq); urlsTemp.push(url);
+  const img = new Image();
+  img.onload = () => {
+    encarte = { img, cortes: cortesPadrao(), nome: arq.name };
+    $('encarteImg').src = url;
+    $('editorEncarte').hidden = false;
+    posicionarCortes();
+    gerarPreviasEncarte();
+  };
+  img.onerror = () => { toast('Não consegui abrir essa imagem.'); limparEncarte(); };
+  img.src = url;
+});
+$('encarteReset').addEventListener('click', () => { if (!encarte) return; encarte.cortes = cortesPadrao(); posicionarCortes(); gerarPreviasEncarte(); });
+
+function posicionarCortes() {
+  const [a, b] = encarte.cortes;
+  const pct = v => (v * 100).toFixed(3) + '%';
+  $('corte0').style.left = pct(a); $('corte1').style.left = pct(b);
+  $('zVerso').style.left = '0'; $('zVerso').style.width = pct(a);
+  $('zLombada').style.left = pct(a); $('zLombada').style.width = pct(b - a);
+  $('zFrente').style.left = pct(b); $('zFrente').style.width = pct(1 - b);
+  $('corte0').setAttribute('aria-valuenow', (a * 100).toFixed(1));
+  $('corte1').setAttribute('aria-valuenow', (b * 100).toFixed(1));
+  const W = encarte.img.naturalWidth;
+  $('encarteInfo').textContent = `Lombada de ${Math.round((b - a) * W)} px de largura (de ${W} px).`;
+}
+(() => {     // arrastar as linhas de corte (mouse, toque e teclado)
+  const palco = $('encartePalco');
+  let ativo = null;
+  const mover = (i, frac) => {
+    const [a, b] = encarte.cortes;
+    if (i === 0) encarte.cortes[0] = Math.min(Math.max(frac, .05), b - .005);
+    else encarte.cortes[1] = Math.max(Math.min(frac, .95), a + .005);
+    posicionarCortes();
+  };
+  [0, 1].forEach(i => {
+    const el = $('corte' + i);
+    el.addEventListener('pointerdown', (ev) => { ativo = i; el.setPointerCapture(ev.pointerId); ev.preventDefault(); });
+    el.addEventListener('pointermove', (ev) => {
+      if (ativo !== i || !encarte) return;
+      const r = palco.getBoundingClientRect();
+      mover(i, (ev.clientX - r.left) / r.width);
+    });
+    el.addEventListener('pointerup', () => { if (ativo === i) { ativo = null; gerarPreviasEncarte(); } });
+    el.addEventListener('keydown', (ev) => {
+      if (!encarte || !['ArrowLeft', 'ArrowRight'].includes(ev.key)) return;
+      ev.preventDefault();
+      const passoPx = (ev.shiftKey ? 10 : 1) / encarte.img.naturalWidth;
+      mover(i, encarte.cortes[i] + (ev.key === 'ArrowRight' ? passoPx : -passoPx));
+      clearTimeout(el._t); el._t = setTimeout(gerarPreviasEncarte, 250);
+    });
+  });
+})();
+
+/* Recorta o encarte em verso / lombada / frente (canvas, resolução original) */
+function recortar(parte, maxLado = 0) {
+  const { img, cortes: [a, b] } = encarte;
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const faixas = { verso: [0, a], lombada: [a, b], frente: [b, 1] };
+  const [x0, x1] = faixas[parte];
+  const sx = Math.round(x0 * W), sw = Math.max(1, Math.round((x1 - x0) * W));
+  let dw = sw, dh = H;
+  if (maxLado && Math.max(dw, dh) > maxLado) { const k = maxLado / Math.max(dw, dh); dw = Math.max(1, Math.round(dw * k)); dh = Math.round(dh * k); }
+  const cv = document.createElement('canvas');
+  cv.width = dw; cv.height = dh;
+  cv.getContext('2d').drawImage(img, sx, 0, sw, H, 0, 0, dw, dh);
+  return cv;
+}
+function gerarPreviasEncarte() {
+  if (!encarte) return;
+  encarte.previas = { lombada: recortar('lombada', 600).toDataURL('image/jpeg', .85), frente: recortar('frente', 500).toDataURL('image/jpeg', .85) };
+  atualizarPrevia();
+}
+const paraBlob = (cv) => new Promise(r => cv.toBlob(r, 'image/jpeg', .92));
+
+/* ---------- Envio ---------- */
+function mostrarErroForm(msg, campo) {
+  const el = $('formErro');
+  el.textContent = msg; el.hidden = false;
+  const alvo = campo && document.querySelector(`#formJogo [name="${campo}"]`);
+  if (alvo) { alvo.closest('.f')?.classList.add('invalido'); alvo.focus(); }
+  else el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+async function salvarJogo(ev) {
+  ev.preventDefault();
+  const f = $('formJogo');
+  f.querySelectorAll('.invalido').forEach(x => x.classList.remove('invalido'));
+  $('formErro').hidden = true;
+
+  if (!$('fNome').value.trim()) return mostrarErroForm('Preencha o nome do jogo.', 'nome');
+  const ano = +$('fAno').value;
+  if (!ano || ano < 1970 || ano > 2100) return mostrarErroForm('Informe um ano entre 1970 e 2100.', 'ano');
+  if (!$('fConsole').value) return mostrarErroForm('Escolha o console.', 'id_console');
+  if ($('fConsole').value === 'novo' && (!$('fConsoleNome').value.trim() || !$('fConsoleAno').value || !$('fConsoleFab').value.trim()))
+    return mostrarErroForm('Preencha nome, ano e fabricante do novo console.', 'console_nome');
+  if ($('fNovaDev').value.trim()) incluirNovaDev();
+
+  const fd = new FormData(f);
+  // imagens: no modo encarte, os 3 recortes substituem os campos separados
+  ['imagem_capa', 'imagem_lombada', 'imagem_contracapa'].forEach(c => { if (modoImagens === 'encarte') { fd.delete(c); fd.delete('remover_' + c); } });
+  if (!f.querySelector('input[name="imagem_capa"]').files.length) fd.delete('imagem_capa');
+  if (!f.querySelector('input[name="imagem_lombada"]').files.length) fd.delete('imagem_lombada');
+  if (!f.querySelector('input[name="imagem_contracapa"]').files.length) fd.delete('imagem_contracapa');
+
+  const marcados = [...document.querySelectorAll('#listaDevs input:checked')].map(i => i.value);
+  marcados.filter(v => !v.startsWith('nova:')).forEach(v => fd.append('desenvolvedoras[]', v));
+  fd.set('novas_desenvolvedoras', JSON.stringify(marcados.filter(v => v.startsWith('nova:')).map(v => novasDevs[+v.slice(5)])));
+
+  const botao = $('formSalvar');
+  const textoBotao = botao.textContent;
+  botao.disabled = true; botao.textContent = 'Salvando…';
+  try {
+    if (modoImagens === 'encarte' && encarte) {
+      const base = (encarte.nome || 'encarte').replace(/\.[^.]+$/, '');
+      fd.set('imagem_capa', await paraBlob(recortar('frente')), base + '-frente.jpg');
+      fd.set('imagem_lombada', await paraBlob(recortar('lombada')), base + '-lombada.jpg');
+      fd.set('imagem_contracapa', await paraBlob(recortar('verso')), base + '-verso.jpg');
+    }
+    const resp = await fetch('api.php?acao=salvar', { method: 'POST', body: fd });
+    let r;
+    r = await lerJSON(resp);
+    if (!r.ok) return mostrarErroForm(r.erro || 'Não foi possível salvar.', r.campo);
+
+    const eraEdicao = !!editando;
+    $('formDialog').close();
+    await recarregar();
+    if (eraEdicao) abrir(r.id_jogo);
+    else destacar(r.id_jogo);
+    toast(`${$('fNome').value.trim()} ${eraEdicao ? 'foi atualizado' : 'foi adicionado à estante'}.` + (r.avisos?.length ? ' ' + r.avisos.join(' ') : ''));
+  } catch (e) {
+    mostrarErroForm(e.message);
+  } finally {
+    botao.disabled = false; botao.textContent = textoBotao;
+  }
+}
+
+function destacar(id) {
+  let b = document.querySelector(`#movel .lombada[data-id="${id}"]`);
+  if (!b) { $('busca').value = ''; $('filtroConsole').value = ''; montar(); b = document.querySelector(`#movel .lombada[data-id="${id}"]`); }
+  if (!b) return;
+  b.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  b.classList.add('recem');
+  setTimeout(() => b.classList.remove('recem'), 3200);
+}
+
+function religarAcoesForm() {
+  $('formCancelar').onclick = () => $('formDialog').close();
+  $('formRemover').onclick = () => pedirConfirmacao($('acoesForm'), editando);
+  $('formRemover').hidden = !editando;
+}
+
+$('btnAdicionar').addEventListener('click', () => abrirFormulario());
+$('formJogo').addEventListener('submit', salvarJogo);
+$('formFechar').addEventListener('click', () => $('formDialog').close());
+$('formCancelar').addEventListener('click', () => $('formDialog').close());
+$('formRemover').addEventListener('click', () => pedirConfirmacao($('acoesForm'), editando));
+$('formDialog').addEventListener('close', () => limparEncarte());
+$('fConsole').addEventListener('change', () => {
+  $('blocoNovoConsole').hidden = $('fConsole').value !== 'novo';
+  if ($('fConsole').value === 'novo') $('fConsoleNome').focus();
+  aoMudarMedidas();
+});
+$('fConsoleFormato').addEventListener('change', () => {
+  const v = $('fConsoleFormato').value; if (!v) return;
+  const [a, l, e] = v.split(',');
+  $('fConsoleAlt').value = a; $('fConsoleLarg').value = l; $('fConsoleEsp').value = e;
+  aoMudarMedidas();
+});
+function aoMudarMedidas() {
+  atualizarAjudaMedidas();
+  if (encarte && !encarte.mexido) { encarte.cortes = cortesPadrao(); posicionarCortes(); gerarPreviasEncarte(); }
+  else atualizarPrevia();
+}
+['fNome', 'fFranquia', 'fAno'].forEach(id => $(id).addEventListener('input', atualizarPrevia));
+['fTipo', 'fAltura', 'fEspessura', 'fConsoleNome', 'fConsoleFab', 'fConsoleAlt', 'fConsoleLarg', 'fConsoleEsp']
+  .forEach(id => $(id).addEventListener('input', aoMudarMedidas));
+['corte0', 'corte1'].forEach(id => $(id).addEventListener('pointerdown', () => { if (encarte) encarte.mexido = true; }));
+document.querySelectorAll('#blocoSeparadas input').forEach(i => i.addEventListener('change', () => {
+  const slot = i.closest('.slot-img');
+  const arq = slot.querySelector('input[type=file]').files[0];
+  if (arq) slot.querySelector('.miniatura').innerHTML = `<img src="${urlTemp(arq)}" alt="">`;
+  atualizarPrevia();
+}));
+$('formJogo').addEventListener('input', (ev) => {
+  ev.target.closest('.f')?.classList.remove('invalido');
+  if (ev.target.id !== 'fFiltroDev') $('formErro').hidden = true;
+});
+$('fFiltroDev').addEventListener('input', () => desenharDevs());
+$('btnNovaDev').addEventListener('click', incluirNovaDev);
+$('fNovaDev').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); incluirNovaDev(); } });
+
+/* =====================================================================
+   Ajustes: escala, calibração e medidas por console
+   ===================================================================== */
+function abrirAjustes() {
+  $('escalaTela').value = pref.escalaTela;
+  $('escalaTelaTxt').textContent = `${pref.escalaTela.toFixed(2).replace('.', ',')} px/mm`;
+  $('prateleiraLargura').value = pref.prateleiraMm;
+  $('prateleiraAltura').value = pref.alturaPrateleiraMm;
+  desenharRegua();
+  $('tabelaMedidas').querySelector('tbody').innerHTML = dados.consoles.map(c => {
+    const p = perfilDe(c.nome, c.fabricante);
+    const v = (x, i) => x ?? '';
+    return `<tr data-id="${c.id_console}"><td>${esc(c.nome)}</td>
+      <td><input type="number" step="0.5" min="20" max="400" value="${v(c.altura_mm)}" placeholder="${p.mm[0]}" aria-label="Altura ${esc(c.nome)}"></td>
+      <td><input type="number" step="0.5" min="20" max="400" value="${v(c.largura_mm)}" placeholder="${p.mm[1]}" aria-label="Largura ${esc(c.nome)}"></td>
+      <td><input type="number" step="0.5" min="3" max="150" value="${v(c.espessura_mm)}" placeholder="${p.mm[2]}" aria-label="Espessura ${esc(c.nome)}"></td></tr>`;
+  }).join('');
+  $('salvarMedidas').disabled = !conectado;
+  $('medidasStatus').textContent = conectado ? '' : 'Conecte ao MySQL para salvar as medidas no banco.';
+  $('ajustes').showModal();
+}
+function desenharRegua() {
+  $('regua').style.width = (100 * pref.escalaReal) + 'px';
+  $('regua').style.setProperty('--mm', pref.escalaReal + 'px');
+  $('escalaRealTxt').textContent = `escala real: ${pref.escalaReal.toFixed(3).replace('.', ',')} px/mm`;
+}
+$('btnAjustes').addEventListener('click', abrirAjustes);
+$('ajustesFechar').addEventListener('click', () => $('ajustes').close());
+$('escalaTela').addEventListener('input', () => {
+  pref.escalaTela = +$('escalaTela').value;
+  $('escalaTelaTxt').textContent = `${pref.escalaTela.toFixed(2).replace('.', ',')} px/mm`;
+  salvarPref(); montar();
+});
+$('aplicarRegua').addEventListener('click', () => {
+  const medido = +$('medidaRegua').value;
+  if (!medido) { $('medidaRegua').focus(); return; }
+  pref.escalaReal = pref.escalaReal * 100 / medido;
+  salvarPref(); desenharRegua();
+  $('medidaRegua').value = '';
+  toast('Calibrado. Meça de novo para conferir: a régua deve ter 100 mm.');
+});
+['prateleiraLargura', 'prateleiraAltura'].forEach(id => $(id).addEventListener('change', () => {
+  pref.prateleiraMm = +$('prateleiraLargura').value || PREF_PADRAO.prateleiraMm;
+  pref.alturaPrateleiraMm = +$('prateleiraAltura').value || PREF_PADRAO.alturaPrateleiraMm;
+  salvarPref();
+}));
+$('salvarMedidas').addEventListener('click', async () => {
+  const consoles = [...$('tabelaMedidas').querySelectorAll('tbody tr')].map(tr => {
+    const [a, l, e] = [...tr.querySelectorAll('input')].map(i => i.value);
+    return { id_console: +tr.dataset.id, altura_mm: a, largura_mm: l, espessura_mm: e };
+  });
+  const fd = new FormData(); fd.append('consoles', JSON.stringify(consoles));
+  const b = $('salvarMedidas'); b.disabled = true; $('medidasStatus').textContent = 'Salvando…';
+  try {
+    const r = await lerJSON(await fetch('api.php?acao=console_medidas', { method: 'POST', body: fd }));
+    if (!r.ok) throw new Error(r.erro);
+    await recarregar();
+    $('medidasStatus').textContent = 'Medidas salvas no banco.';
+  } catch (e) { $('medidasStatus').textContent = e.message || 'Não foi possível salvar.'; }
+  finally { b.disabled = false; }
+});
+
+/* ---------- Filtros e início ---------- */
+$('busca').addEventListener('input', montar);
+$('filtroConsole').addEventListener('change', montar);
+$('agrupar').addEventListener('change', () => { pref.agrupar = $('agrupar').value; salvarPref(); montar(); });
+let tempo;
+window.addEventListener('resize', () => { clearTimeout(tempo); tempo = setTimeout(montar, 150); });
+document.fonts?.ready.then(() => ajustarTitulos($('movel')));
+if (pref.modoBanco) ligarModoBanco(true);
+carregar();
+</script>
+</body>
+</html>
